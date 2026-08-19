@@ -1,0 +1,6 @@
+{
+  "name": "AutoFix Hub",
+  "description": "Digital auto repair shop management system with visual Kanban pipeline, inventory tracking, vehicle history, quotations, and analytics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
