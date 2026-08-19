@@ -24,6 +24,7 @@ export const JobCard: React.FC<JobCardProps> = ({ job, onDragStart, onRequestClo
     moveJobStage,
     openJobDetail,
     openVehicleHistory,
+    currentRole,
   } = useShop();
 
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -150,24 +151,45 @@ export const JobCard: React.FC<JobCardProps> = ({ job, onDragStart, onRequestClo
                 <div className="px-2.5 py-1 text-[10px] font-mono font-bold uppercase tracking-wider text-[#9BA7B4] border-b border-[#262E38]">
                   Move Stage to:
                 </div>
-                {allStages.map((stg) => (
-                  <button
-                    key={stg}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleStageSelect(stg);
-                    }}
-                    disabled={stg === job.stage}
-                    className={`w-full text-left px-2.5 py-1.5 rounded-md text-xs font-medium flex items-center justify-between transition-colors ${
-                      stg === job.stage
-                        ? 'bg-[#0C4A42] text-[#00E6C3] cursor-default font-bold'
-                        : 'text-[#9BA7B4] hover:text-[#F3F5F7] hover:bg-[#1A2029]'
-                    }`}
-                  >
-                    <span>{stg}</span>
-                    {stg === job.stage && <span className="text-[10px] font-mono">Current</span>}
-                  </button>
-                ))}
+                {allStages.map((stg) => {
+                  const isClosedStage = stg === 'Closed';
+                  const isTechDisabled = isClosedStage && currentRole === 'Technician';
+                  const isCurrent = stg === job.stage;
+
+                  return (
+                    <button
+                      key={stg}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (isTechDisabled) return;
+                        handleStageSelect(stg);
+                      }}
+                      disabled={isCurrent || isTechDisabled}
+                      title={
+                        isTechDisabled
+                          ? 'Technician restricted: Only Service Advisors or Garage Owners can close jobs and finalize invoices.'
+                          : undefined
+                      }
+                      className={`w-full text-left px-2.5 py-1.5 rounded-md text-xs font-medium flex items-center justify-between transition-colors ${
+                        isCurrent
+                          ? 'bg-[#0C4A42] text-[#00E6C3] cursor-default font-bold'
+                          : isTechDisabled
+                          ? 'opacity-40 text-[#5C6773] cursor-not-allowed bg-transparent'
+                          : 'text-[#9BA7B4] hover:text-[#F3F5F7] hover:bg-[#1A2029]'
+                      }`}
+                    >
+                      <span className="flex items-center gap-1.5">
+                        <span>{stg}</span>
+                        {isTechDisabled && (
+                          <span className="text-[9px] font-mono px-1 py-0.2 bg-[#262E38] text-[#9BA7B4] rounded">
+                            Advisor only
+                          </span>
+                        )}
+                      </span>
+                      {isCurrent && <span className="text-[10px] font-mono">Current</span>}
+                    </button>
+                  );
+                })}
                 <div className="border-t border-[#262E38] my-1" />
                 <button
                   onClick={(e) => {
@@ -177,7 +199,7 @@ export const JobCard: React.FC<JobCardProps> = ({ job, onDragStart, onRequestClo
                   }}
                   className="w-full text-left px-2.5 py-1.5 rounded-md text-xs font-mono font-bold text-[#FF4E14] hover:bg-[#7A2C10]/30"
                 >
-                  Build / Edit Quote →
+                  {currentRole === 'Technician' ? 'View Tasks & Labor →' : 'Build / Edit Quote →'}
                 </button>
               </div>
             )}

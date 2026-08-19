@@ -40,6 +40,9 @@ interface ShopContextType {
   setCurrentScreen: (screen: ScreenType) => void;
   currentRole: Role;
   setCurrentRole: (role: Role) => void;
+  activeTechId: string;
+  setActiveTechId: (techId: string) => void;
+  activeTechnician?: Technician;
   theme: ThemeMode;
   setTheme: (theme: ThemeMode) => void;
   toggleTheme: () => void;
@@ -118,7 +121,18 @@ const LOCAL_STORAGE_PREFIX = 'autofix_hub_';
 export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   // Navigation, Role, Theme & Language
   const [currentScreen, setCurrentScreen] = useState<ScreenType>('dashboard');
-  const [currentRole, setCurrentRole] = useState<Role>('Service Advisor');
+  const [currentRole, setCurrentRoleState] = useState<Role>(() => {
+    const saved = localStorage.getItem(`${LOCAL_STORAGE_PREFIX}role`);
+    return (saved === 'Technician' || saved === 'Garage Owner' || saved === 'Service Advisor')
+      ? (saved as Role)
+      : 'Service Advisor';
+  });
+
+  const [activeTechId, setActiveTechIdState] = useState<string>(() => {
+    const saved = localStorage.getItem(`${LOCAL_STORAGE_PREFIX}active_tech_id`);
+    return saved || 'tech_001';
+  });
+
   const [theme, setThemeState] = useState<ThemeMode>(() => {
     const saved = localStorage.getItem(`${LOCAL_STORAGE_PREFIX}theme`);
     return (saved === 'light' || saved === 'midnight' || saved === 'dark') ? (saved as ThemeMode) : 'dark';
@@ -129,6 +143,35 @@ export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   });
 
   const t = TRANSLATIONS[language] || TRANSLATIONS.th;
+
+  const setCurrentRole = (newRole: Role) => {
+    setCurrentRoleState(newRole);
+    localStorage.setItem(`${LOCAL_STORAGE_PREFIX}role`, newRole);
+
+    // Auto-redirect if current screen is not accessible in the new role
+    if (newRole === 'Technician') {
+      if (currentScreen === 'billing' || currentScreen === 'reports') {
+        setCurrentScreen('dashboard');
+      }
+      addToast(`Simulating Role: Technician (Active Bay View)`, 'info');
+    } else if (newRole === 'Service Advisor') {
+      if (currentScreen === 'reports') {
+        setCurrentScreen('dashboard');
+      }
+      addToast(`Simulating Role: Service Advisor (Front-of-House)`, 'info');
+    } else {
+      addToast(`Simulating Role: Garage Owner (Full Management Access)`, 'info');
+    }
+  };
+
+  const setActiveTechId = (techId: string) => {
+    setActiveTechIdState(techId);
+    localStorage.setItem(`${LOCAL_STORAGE_PREFIX}active_tech_id`, techId);
+    const tech = technicians.find((t) => t.id === techId);
+    if (tech) {
+      addToast(`Acting as Technician: ${tech.name} (${tech.role || 'Mechanic'})`, 'info');
+    }
+  };
 
   const setLanguage = (newLang: Language) => {
     setLanguageState(newLang);
@@ -299,6 +342,11 @@ export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const moveJobStage = (jobId: string, targetStage: JobStage) => {
     const job = repairOrders.find((j) => j.id === jobId);
     if (!job) return;
+
+    if (targetStage === 'Closed' && currentRole === 'Technician') {
+      addToast('Technician action restricted: Ask your Service Advisor to close this job and finalize billing.', 'warning');
+      return;
+    }
 
     if (targetStage === 'Closed') {
       closeJobWithDeduction(jobId);
@@ -622,6 +670,8 @@ export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     addToast('Demo database reset to factory state', 'info');
   };
 
+  const activeTechnician = technicians.find((t) => t.id === activeTechId) || technicians[0];
+
   return (
     <ShopContext.Provider
       value={{
@@ -629,6 +679,9 @@ export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         setCurrentScreen,
         currentRole,
         setCurrentRole,
+        activeTechId,
+        setActiveTechId,
+        activeTechnician,
         theme,
         setTheme,
         toggleTheme,

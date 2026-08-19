@@ -1,15 +1,20 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useShop } from '../../context/ShopContext';
 import {
   X,
   Car,
   ShieldCheck,
   ShieldAlert,
+  Clock,
   Wrench,
-  Receipt,
+  Calendar,
   AlertCircle,
   PlusCircle,
+  Receipt,
+  User,
+  ChevronRight,
   ExternalLink,
+  Sparkles,
 } from 'lucide-react';
 
 export const VehicleHistorySlideOver: React.FC = () => {
@@ -24,17 +29,6 @@ export const VehicleHistorySlideOver: React.FC = () => {
     openNewIntakeModal,
   } = useShop();
 
-  // Brief skeleton loading state each time a vehicle is opened.
-  const [isLoading, setIsLoading] = useState(false);
-
-  useEffect(() => {
-    if (selectedVehiclePlateForHistory) {
-      setIsLoading(true);
-      const timer = setTimeout(() => setIsLoading(false), 600);
-      return () => clearTimeout(timer);
-    }
-  }, [selectedVehiclePlateForHistory]);
-
   if (!selectedVehiclePlateForHistory) return null;
 
   const vehicle = vehicles.find(
@@ -45,20 +39,23 @@ export const VehicleHistorySlideOver: React.FC = () => {
 
   const customer = vehicle ? customers.find((c) => c.id === vehicle.customerId) : null;
 
+  // Find all repair orders for this vehicle (active & closed)
   const vehicleJobs = vehicle
     ? repairOrders.filter((j) => j.vehicleId === vehicle.id)
     : [];
 
+  // Find past service history records for this vehicle
   const pastRecords = vehicle
     ? serviceHistory.filter((h) => h.vehicleId === vehicle.id)
     : [];
 
+  // Calculate dynamic warranty status
   const calculateWarrantyStatus = (warranty: { startDate: string; durationMonths: number; active: boolean }) => {
-    if (!warranty) return { active: false, remainingDays: 0, expiryDate: '' };
+    if (!warranty) return { active: false, remainingDays: 0 };
     const start = new Date(warranty.startDate);
     const expiry = new Date(start);
     expiry.setMonth(expiry.getMonth() + warranty.durationMonths);
-    const now = new Date('2026-08-19T00:00:00');
+    const now = new Date('2026-08-18T23:34:40-07:00');
     const remainingTime = expiry.getTime() - now.getTime();
     const remainingDays = Math.ceil(remainingTime / (1000 * 60 * 60 * 24));
     return {
@@ -69,7 +66,7 @@ export const VehicleHistorySlideOver: React.FC = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden bg-[#0A0D12]/75 backdrop-blur-sm animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 overflow-hidden bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
       <div className="absolute inset-0" onClick={closeVehicleHistory} />
 
       <div
@@ -80,14 +77,14 @@ export const VehicleHistorySlideOver: React.FC = () => {
           {/* Header */}
           <div className="p-5 border-b border-[#262E38] flex items-center justify-between bg-[#12161D]/95 shrink-0">
             <div className="flex items-center gap-3">
-              <div className="px-3 py-1.5 rounded-lg bg-[#0A0D12] border border-[#3A4552] font-mono font-black text-[#F3F5F7] text-sm tracking-wider">
+              <div className="px-3 py-1.5 rounded-lg bg-[#0A0D12] border border-[#262E38] font-mono font-black text-[#00E6C3] text-sm tracking-wider shadow-inner">
                 {vehicle?.plate || selectedVehiclePlateForHistory.toUpperCase()}
               </div>
               <div className="min-w-0">
-                <h2 className="text-base font-bold text-[#F3F5F7] truncate font-display uppercase tracking-wide">
+                <h2 className="text-base font-bold text-[#F3F5F7] font-display uppercase tracking-wide truncate">
                   {vehicle ? `${vehicle.year} ${vehicle.make} ${vehicle.model}` : 'Vehicle History'}
                 </h2>
-                <span className="text-xs text-[#9BA7B4]">
+                <span className="text-xs text-[#9BA7B4] font-mono">
                   {customer ? `Owner: ${customer.name}` : 'Unregistered vehicle'}
                 </span>
               </div>
@@ -97,7 +94,7 @@ export const VehicleHistorySlideOver: React.FC = () => {
               <button
                 id="close-vehicle-history-btn"
                 onClick={closeVehicleHistory}
-                className="p-1.5 text-[#9BA7B4] hover:text-[#F3F5F7] hover:bg-[#1A2029] rounded-lg transition-colors"
+                className="p-1.5 text-[#9BA7B4] hover:text-[#F3F5F7] hover:bg-[#1A2029] rounded-lg border border-transparent hover:border-[#262E38] transition-colors"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -106,14 +103,12 @@ export const VehicleHistorySlideOver: React.FC = () => {
 
           {/* Drawer Body */}
           <div className="p-6 overflow-y-auto custom-scrollbar flex-1 space-y-6">
-            {isLoading ? (
-              <VehicleHistorySkeleton />
-            ) : vehicle ? (
+            {vehicle ? (
               <>
                 {/* Vehicle Quick Specs Card */}
-                <div className="p-4 rounded-xl bg-[#1A2029]/80 border border-[#262E38] space-y-3">
+                <div className="p-4 rounded-xl bg-[#1A2029] border border-[#262E38] space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-[#9BA7B4] uppercase tracking-wider">
+                    <span className="text-xs font-mono font-bold text-[#9BA7B4] uppercase tracking-wider">
                       Vehicle Specifications
                     </span>
                     <button
@@ -121,34 +116,34 @@ export const VehicleHistorySlideOver: React.FC = () => {
                         closeVehicleHistory();
                         openNewIntakeModal();
                       }}
-                      className="text-xs font-bold text-[#00E6C3] hover:text-[#00c9aa] flex items-center gap-1"
+                      className="text-xs font-mono font-bold text-[#00E6C3] hover:text-[#35D07F] flex items-center gap-1 transition-colors"
                     >
                       <PlusCircle className="w-3.5 h-3.5" />
-                      New Intake for Vehicle
+                      + New Intake for Vehicle
                     </button>
                   </div>
 
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
                     <div>
-                      <span className="text-[#9BA7B4] block text-[11px]">Odometer Reading:</span>
+                      <span className="text-[#5C6773] block text-[11px] font-mono">Odometer Reading:</span>
                       <span className="font-mono font-bold text-[#F3F5F7]">
                         {vehicle.mileage.toLocaleString()} km
                       </span>
                     </div>
                     <div>
-                      <span className="text-[#9BA7B4] block text-[11px]">Color / Year:</span>
+                      <span className="text-[#5C6773] block text-[11px] font-mono">Color / Year:</span>
                       <span className="font-medium text-[#F3F5F7]">
                         {vehicle.color} • {vehicle.year}
                       </span>
                     </div>
                     <div>
-                      <span className="text-[#9BA7B4] block text-[11px]">Contact Phone:</span>
+                      <span className="text-[#5C6773] block text-[11px] font-mono">Contact Phone:</span>
                       <span className="font-medium text-[#F3F5F7]">{customer?.phone || 'N/A'}</span>
                     </div>
                     {vehicle.engine && (
                       <div className="col-span-2">
-                        <span className="text-[#9BA7B4] block text-[11px]">Engine Unit:</span>
-                        <span className="text-[#9BA7B4] truncate block">{vehicle.engine}</span>
+                        <span className="text-[#5C6773] block text-[11px] font-mono">Engine Unit:</span>
+                        <span className="text-[#9BA7B4] truncate block font-mono">{vehicle.engine}</span>
                       </div>
                     )}
                   </div>
@@ -156,12 +151,12 @@ export const VehicleHistorySlideOver: React.FC = () => {
 
                 {/* Pending Recommended Maintenance Checklist */}
                 {pastRecords.some((r) => r.pendingMaintenance && r.pendingMaintenance.length > 0) && (
-                  <div className="p-4 rounded-xl bg-[#FFC53D]/10 border border-[#FFC53D]/40 space-y-2.5">
-                    <div className="flex items-center gap-2 text-[#FFC53D] font-bold text-xs uppercase tracking-wider">
-                      <AlertCircle className="w-4 h-4 shrink-0" />
+                  <div className="p-4 rounded-xl bg-[#7A2C10]/30 border border-[#FFC53D]/40 space-y-2.5">
+                    <div className="flex items-center gap-2 text-[#FFC53D] font-mono font-bold text-xs uppercase tracking-wider">
+                      <AlertCircle className="w-4 h-4 text-[#FFC53D] shrink-0" />
                       <span>Pending / Deferred Maintenance Checklist</span>
                     </div>
-                    <ul className="space-y-1.5 text-xs text-[#FFC53D]/90 pl-1">
+                    <ul className="space-y-1.5 text-xs text-[#F3F5F7]/90 pl-1 font-mono">
                       {pastRecords.flatMap((r) => r.pendingMaintenance || []).map((item, idx) => (
                         <li key={idx} className="flex items-start gap-2">
                           <span className="text-[#FFC53D] font-bold">•</span>
@@ -174,7 +169,7 @@ export const VehicleHistorySlideOver: React.FC = () => {
 
                 {/* Warranty Summary & Active Parts Guarantees */}
                 <div className="space-y-2.5">
-                  <span className="text-xs font-bold text-[#F3F5F7] uppercase tracking-wider block">
+                  <span className="text-xs font-mono font-bold text-[#9BA7B4] uppercase tracking-wider block">
                     Active Warranties & Guarantees
                   </span>
 
@@ -189,8 +184,8 @@ export const VehicleHistorySlideOver: React.FC = () => {
                               key={r.id}
                               className={`p-3.5 rounded-xl border flex items-center justify-between gap-3 text-xs ${
                                 status.active
-                                  ? 'bg-[#0C4A42]/20 border-[#00E6C3]/40 text-[#00E6C3]'
-                                  : 'bg-[#1A2029]/40 border-[#262E38]/60 text-[#5C6773]'
+                                  ? 'bg-[#0C4A42]/25 border-[#00E6C3]/40 text-[#00E6C3]'
+                                  : 'bg-[#1A2029] border-[#262E38] text-[#5C6773]'
                               }`}
                             >
                               <div className="flex items-center gap-2.5">
@@ -200,20 +195,18 @@ export const VehicleHistorySlideOver: React.FC = () => {
                                   <ShieldAlert className="w-5 h-5 text-[#5C6773] shrink-0" />
                                 )}
                                 <div>
-                                  <div className={`font-bold ${status.active ? 'text-[#F3F5F7]' : 'text-[#9BA7B4]'}`}>
-                                    {r.warranty?.part}
-                                  </div>
-                                  <div className="text-[11px] text-[#9BA7B4]">
+                                  <div className="font-bold text-[#F3F5F7]">{r.warranty?.part}</div>
+                                  <div className="text-[11px] text-[#9BA7B4] font-mono">
                                     Installed: {r.warranty?.startDate} • {r.warranty?.durationMonths} mo coverage
                                   </div>
                                 </div>
                               </div>
 
                               <span
-                                className={`px-2.5 py-1 rounded-full text-[10px] font-bold border ${
+                                className={`px-2.5 py-1 rounded-full text-[10px] font-mono font-bold border ${
                                   status.active
-                                    ? 'bg-[#00E6C3]/20 text-[#00E6C3] border-[#00E6C3]/30'
-                                    : 'bg-[#1A2029] text-[#5C6773] border-[#262E38]'
+                                    ? 'bg-[#0C4A42] text-[#00E6C3] border-[#00E6C3]/50'
+                                    : 'bg-[#0A0D12] text-[#5C6773] border-[#262E38]'
                                 }`}
                               >
                                 {status.active ? `${status.remainingDays} days active` : 'Expired'}
@@ -223,13 +216,13 @@ export const VehicleHistorySlideOver: React.FC = () => {
                         })}
                     </div>
                   ) : (
-                    <p className="text-xs text-[#5C6773] italic">No warranty records logged for this vehicle.</p>
+                    <p className="text-xs font-mono text-[#5C6773] italic">No warranty records logged for this vehicle.</p>
                   )}
                 </div>
 
                 {/* Chronological Service & Repair Timeline */}
                 <div className="space-y-3">
-                  <span className="text-xs font-bold text-[#F3F5F7] uppercase tracking-wider block">
+                  <span className="text-xs font-mono font-bold text-[#9BA7B4] uppercase tracking-wider block">
                     Service History Timeline ({vehicleJobs.length + pastRecords.length} visits)
                   </span>
 
@@ -239,6 +232,7 @@ export const VehicleHistorySlideOver: React.FC = () => {
                       .filter((j) => j.stage !== 'Closed')
                       .map((job) => (
                         <div key={job.id} className="relative group">
+                          {/* Dot */}
                           <div className="absolute -left-[31px] top-1.5 w-3.5 h-3.5 rounded-full bg-[#00E6C3] ring-4 ring-[#12161D] animate-pulse" />
 
                           <div
@@ -246,14 +240,14 @@ export const VehicleHistorySlideOver: React.FC = () => {
                               closeVehicleHistory();
                               openJobDetail(job.id);
                             }}
-                            className="p-4 rounded-xl bg-[#1A2029]/90 border border-[#00E6C3]/40 hover:border-[#00E6C3] transition-all cursor-pointer shadow-md"
+                            className="p-4 rounded-xl bg-[#1A2029] border border-[#00E6C3]/40 hover:border-[#00E6C3] transition-all cursor-pointer shadow-md"
                           >
                             <div className="flex items-center justify-between gap-2 mb-1.5">
-                              <span className="text-xs font-bold text-[#00E6C3] flex items-center gap-1.5">
+                              <span className="text-xs font-bold font-mono text-[#00E6C3] flex items-center gap-1.5">
                                 <Wrench className="w-3.5 h-3.5" />
                                 Order #{job.id.replace('job_', '')} • [Active: {job.stage}]
                               </span>
-                              <span className="text-[11px] text-[#9BA7B4]">
+                              <span className="text-[11px] font-mono text-[#9BA7B4]">
                                 {new Date(job.createdAt).toLocaleDateString()}
                               </span>
                             </div>
@@ -262,7 +256,7 @@ export const VehicleHistorySlideOver: React.FC = () => {
                               {job.reportedIssue}
                             </p>
 
-                            <div className="mt-2.5 flex items-center justify-between text-[11px] text-[#9BA7B4] pt-2 border-t border-[#262E38]/60">
+                            <div className="mt-2.5 flex items-center justify-between text-[11px] font-mono text-[#9BA7B4] pt-2 border-t border-[#262E38]">
                               <span>Odometer: {job.mileageAtIntake.toLocaleString()} km</span>
                               <span className="text-[#00E6C3] font-semibold flex items-center gap-1">
                                 View Order Details <ExternalLink className="w-3 h-3" />
@@ -275,18 +269,19 @@ export const VehicleHistorySlideOver: React.FC = () => {
                     {/* Historical Records */}
                     {pastRecords.map((hist) => (
                       <div key={hist.id} className="relative">
+                        {/* Dot */}
                         <div className="absolute -left-[31px] top-1.5 w-3.5 h-3.5 rounded-full bg-[#262E38] ring-4 ring-[#12161D]" />
 
-                        <div className="p-4 rounded-xl bg-[#1A2029]/60 border border-[#262E38]/60 text-xs space-y-2">
+                        <div className="p-4 rounded-xl bg-[#1A2029]/70 border border-[#262E38] text-xs space-y-2">
                           <div className="flex items-center justify-between gap-2">
                             <span className="font-bold text-[#F3F5F7] flex items-center gap-1.5">
                               <Receipt className="w-3.5 h-3.5 text-[#35D07F]" />
                               {hist.summary}
                             </span>
-                            <span className="text-[11px] text-[#9BA7B4]">{hist.date}</span>
+                            <span className="text-[11px] font-mono text-[#9BA7B4]">{hist.date}</span>
                           </div>
 
-                          <div className="flex items-center justify-between pt-2 border-t border-[#262E38]/50 text-[#9BA7B4] text-[11px]">
+                          <div className="flex items-center justify-between pt-2 border-t border-[#262E38] text-[#9BA7B4] text-[11px] font-mono">
                             <span>Mileage: {hist.mileage.toLocaleString()} km</span>
                             <span className="font-mono font-bold text-[#35D07F]">
                               ฿{hist.totalCost.toLocaleString()}
@@ -302,11 +297,11 @@ export const VehicleHistorySlideOver: React.FC = () => {
               <div className="p-8 text-center space-y-4">
                 <Car className="w-12 h-12 text-[#5C6773] mx-auto" />
                 <div>
-                  <h3 className="text-base font-bold text-[#F3F5F7] font-display uppercase">
-                    No vehicle found for this plate
+                  <h3 className="text-base font-bold font-display uppercase text-[#F3F5F7]">
+                    No Registered History Found
                   </h3>
-                  <p className="text-xs text-[#9BA7B4] mt-1 max-w-sm mx-auto">
-                    License plate "{selectedVehiclePlateForHistory}" isn't registered in AutomiX Pro yet.
+                  <p className="text-xs text-[#9BA7B4] font-mono mt-1 max-w-sm mx-auto">
+                    License plate "{selectedVehiclePlateForHistory}" does not have any recorded visits in AutoFix Hub yet.
                   </p>
                 </div>
                 <button
@@ -314,10 +309,10 @@ export const VehicleHistorySlideOver: React.FC = () => {
                     closeVehicleHistory();
                     openNewIntakeModal();
                   }}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#FF4E14] hover:bg-[#ff6a3d] text-white text-xs font-bold rounded-xl shadow-md shadow-[#FF4E14]/20 transition-all uppercase tracking-wider"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#FF4E14] hover:bg-[#ff6433] text-white text-xs font-bold font-display uppercase tracking-wider rounded-xl shadow-lg shadow-[#FF4E14]/25 transition-all"
                 >
                   <PlusCircle className="w-4 h-4" />
-                  <span>+ Add New Vehicle</span>
+                  <span>Register Vehicle & Open Intake</span>
                 </button>
               </div>
             )}
@@ -327,41 +322,3 @@ export const VehicleHistorySlideOver: React.FC = () => {
     </div>
   );
 };
-
-/** Skeleton placeholder shown briefly while the timeline resolves. */
-const VehicleHistorySkeleton: React.FC = () => (
-  <div className="space-y-5 animate-pulse">
-    {/* Specs card skeleton */}
-    <div className="p-4 rounded-xl bg-[#1A2029]/60 border border-[#262E38] space-y-3">
-      <div className="h-3 w-40 bg-[#262E38] rounded" />
-      <div className="grid grid-cols-3 gap-3">
-        <div className="h-8 bg-[#262E38]/70 rounded" />
-        <div className="h-8 bg-[#262E38]/70 rounded" />
-        <div className="h-8 bg-[#262E38]/70 rounded" />
-      </div>
-    </div>
-
-    {/* Warranty skeleton */}
-    <div className="space-y-2.5">
-      <div className="h-3 w-48 bg-[#262E38] rounded" />
-      <div className="p-3.5 rounded-xl bg-[#1A2029]/40 border border-[#262E38]/60 h-14" />
-    </div>
-
-    {/* Timeline skeleton */}
-    <div className="space-y-3">
-      <div className="h-3 w-56 bg-[#262E38] rounded" />
-      <div className="relative pl-6 border-l-2 border-[#262E38] space-y-6">
-        {[0, 1, 2].map((i) => (
-          <div key={i} className="relative">
-            <div className="absolute -left-[31px] top-1.5 w-3.5 h-3.5 rounded-full bg-[#262E38] ring-4 ring-[#12161D]" />
-            <div className="p-4 rounded-xl bg-[#1A2029]/50 border border-[#262E38] space-y-2">
-              <div className="h-3 w-32 bg-[#262E38]/80 rounded" />
-              <div className="h-3 w-full bg-[#262E38]/60 rounded" />
-              <div className="h-3 w-2/3 bg-[#262E38]/60 rounded" />
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  </div>
-);

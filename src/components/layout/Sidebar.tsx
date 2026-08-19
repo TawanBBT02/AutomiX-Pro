@@ -31,6 +31,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const {
     currentScreen,
     setCurrentScreen,
+    currentRole,
+    activeTechId,
+    activeTechnician,
     repairOrders,
     inventory,
     theme,
@@ -41,61 +44,93 @@ export const Sidebar: React.FC<SidebarProps> = ({
     resetToDefaultData,
   } = useShop();
 
-  const activeJobsCount = repairOrders.filter(
-    (j) => j.stage !== 'Completed' && j.stage !== 'Closed'
-  ).length;
+  const activeJobsCount = repairOrders.filter((j) => {
+    if (j.stage === 'Completed' || j.stage === 'Closed') return false;
+    if (currentRole === 'Technician') {
+      return j.assignedTechId === activeTechId;
+    }
+    return true;
+  }).length;
 
   const lowStockCount = inventory.filter(
     (i) => i.status === 'Low Stock' || i.status === 'Out of Stock'
   ).length;
 
-  const navItems: {
+  // Build nav items dynamically based on currentRole
+  const allNavItems: {
     id: ScreenType;
     label: string;
     icon: React.ReactNode;
     badge?: number;
     badgeColor?: string;
+    rolesAllowed: ('Service Advisor' | 'Technician' | 'Garage Owner')[];
   }[] = [
     {
       id: 'dashboard',
-      label: t.navDashboard || 'Dashboard',
+      label:
+        currentRole === 'Technician'
+          ? 'My Bay Feed'
+          : t.navDashboard || 'Dashboard',
       icon: <LayoutDashboard className="w-5 h-5 stroke-[1.8]" />,
+      rolesAllowed: ['Service Advisor', 'Technician', 'Garage Owner'],
     },
     {
       id: 'kanban',
-      label: t.navKanban || 'Repair Orders',
+      label:
+        currentRole === 'Technician'
+          ? 'My Assigned Jobs'
+          : t.navKanban || 'Repair Orders',
       icon: <KanbanSquare className="w-5 h-5 stroke-[1.8]" />,
       badge: activeJobsCount,
       badgeColor: 'bg-[#0C4A42] text-[#00E6C3] border border-[#00E6C3]/40',
+      rolesAllowed: ['Service Advisor', 'Technician', 'Garage Owner'],
     },
     {
       id: 'inventory',
-      label: t.navInventory || 'Inventory & Parts',
+      label:
+        currentRole === 'Technician'
+          ? 'Parts Catalog'
+          : t.navInventory || 'Inventory & Parts',
       icon: <Boxes className="w-5 h-5 stroke-[1.8]" />,
       badge: lowStockCount > 0 ? lowStockCount : undefined,
       badgeColor: 'bg-[#7A2C10] text-[#FFC53D] border border-[#FFC53D]/40',
+      rolesAllowed: ['Service Advisor', 'Technician', 'Garage Owner'],
     },
     {
       id: 'customers',
-      label: t.navCustomers || 'Customers & Vehicles',
+      label:
+        currentRole === 'Technician'
+          ? 'Vehicle Lookup'
+          : t.navCustomers || 'Customers & Vehicles',
       icon: <CarFront className="w-5 h-5 stroke-[1.8]" />,
+      rolesAllowed: ['Service Advisor', 'Technician', 'Garage Owner'],
     },
     {
       id: 'billing',
       label: t.navBilling || 'Quotations & Billing',
       icon: <Receipt className="w-5 h-5 stroke-[1.8]" />,
+      rolesAllowed: ['Service Advisor', 'Garage Owner'],
     },
     {
       id: 'staff',
-      label: t.navStaff || 'Technicians & Staff',
+      label:
+        currentRole === 'Technician'
+          ? 'Mechanic Bay'
+          : t.navStaff || 'Technicians & Staff',
       icon: <Users2 className="w-5 h-5 stroke-[1.8]" />,
+      rolesAllowed: ['Service Advisor', 'Technician', 'Garage Owner'],
     },
     {
       id: 'reports',
       label: t.navReports || 'Reports & Analytics',
       icon: <BarChart3 className="w-5 h-5 stroke-[1.8]" />,
+      rolesAllowed: ['Garage Owner'],
     },
   ];
+
+  const navItems = allNavItems.filter((item) =>
+    item.rolesAllowed.includes(currentRole)
+  );
 
   return (
     <aside
@@ -187,6 +222,28 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       {/* Shop Status Footer */}
       <div className="p-3 border-t border-[#262E38] shrink-0 space-y-2">
+        {!isCollapsed && (
+          <div className="p-2 rounded-lg bg-[#0A0D12] border border-[#262E38] text-[11px] font-mono">
+            <div className="text-[#5C6773] text-[9px] uppercase tracking-wider font-bold">Simulating Role</div>
+            <div className="flex items-center justify-between mt-0.5">
+              <span className={`font-bold truncate ${
+                currentRole === 'Garage Owner'
+                  ? 'text-[#FF4E14]'
+                  : currentRole === 'Technician'
+                  ? 'text-[#00E6C3]'
+                  : 'text-[#38BDF8]'
+              }`}>
+                {currentRole}
+              </span>
+              {currentRole === 'Technician' && (
+                <span className="text-[9px] text-[#9BA7B4] truncate max-w-[80px]">
+                  {activeTechnician?.name?.split(' ')[0]}
+                </span>
+              )}
+            </div>
+          </div>
+        )}
+
         {!isCollapsed && (
           <div className="p-2.5 rounded-lg bg-[#1A2029] border border-[#262E38] flex items-center justify-between">
             <div className="flex items-center gap-2">

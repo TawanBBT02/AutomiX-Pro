@@ -4,6 +4,7 @@ import { InventoryPart, StockStatus } from '../../types';
 import { PartDetailDrawer } from './PartDetailDrawer';
 import { AddEditPartModal } from './AddEditPartModal';
 import { RestockModal } from './RestockModal';
+import { HazardDivider } from '../common/HazardDivider';
 import {
   Boxes,
   Search,
@@ -12,8 +13,19 @@ import {
   RotateCcw,
   Eye,
   Edit2,
+  AlertTriangle,
+  CheckCircle2,
   MapPin,
   ArrowUpDown,
+  TrendingUp,
+  ArrowUp,
+  ArrowDown,
+  DollarSign,
+  Package,
+  Layers,
+  X,
+  ShieldAlert,
+  SlidersHorizontal,
 } from 'lucide-react';
 
 export const InventoryScreen: React.FC = () => {
@@ -22,6 +34,8 @@ export const InventoryScreen: React.FC = () => {
     inventoryFilterState,
     setInventoryFilterState,
     openPartDrawer,
+    currentRole,
+    t,
   } = useShop();
 
   const [searchQuery, setSearchQuery] = useState('');
@@ -47,6 +61,11 @@ export const InventoryScreen: React.FC = () => {
     'General',
   ];
 
+  // Dynamic stock calculations
+  const totalStockCount = inventory.reduce((acc, p) => acc + p.quantity, 0);
+  const totalCostValuation = inventory.reduce((acc, p) => acc + p.cost * p.quantity, 0);
+  const totalRetailValuation = inventory.reduce((acc, p) => acc + p.retail * p.quantity, 0);
+
   const stockCounts = {
     All: inventory.length,
     'In Stock': inventory.filter((i) => i.status === 'In Stock').length,
@@ -61,6 +80,12 @@ export const InventoryScreen: React.FC = () => {
       setSortField(field);
       setSortAsc(true);
     }
+  };
+
+  const handleClearFilters = () => {
+    setSearchQuery('');
+    setSelectedCategory('All');
+    setInventoryFilterState('All');
   };
 
   // Filter & Sort
@@ -80,8 +105,10 @@ export const InventoryScreen: React.FC = () => {
         const matchName = part.name.toLowerCase().includes(q);
         const matchSku = part.partNumber?.toLowerCase().includes(q);
         const matchBin = part.binLocation.toLowerCase().includes(q);
+        const matchSupplier = part.supplier?.toLowerCase().includes(q);
         const matchDesc = part.description?.toLowerCase().includes(q);
-        return matchName || matchSku || matchBin || matchDesc;
+        const matchCompat = part.compatibleModels?.some((m) => m.toLowerCase().includes(q));
+        return matchName || matchSku || matchBin || matchSupplier || matchDesc || matchCompat;
       }
       return true;
     })
@@ -96,77 +123,166 @@ export const InventoryScreen: React.FC = () => {
         : String(valB).localeCompare(String(valA));
     });
 
-  const hasActiveFilters =
-    inventoryFilterState !== 'All' ||
-    selectedCategory !== 'All' ||
-    searchQuery.trim() !== '';
-
-  const clearFilters = () => {
-    setInventoryFilterState('All');
-    setSelectedCategory('All');
-    setSearchQuery('');
-  };
+  const isFiltered = searchQuery.trim() !== '' || selectedCategory !== 'All' || inventoryFilterState !== 'All';
 
   return (
     <div id="inventory-screen" className="space-y-5 pb-12 animate-in fade-in duration-300">
-      {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      
+      {/* Top Header Bar */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-[#F3F5F7] tracking-tight flex items-center gap-2.5 font-display uppercase">
-            Parts & Inventory Control
-            <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#1A2029] text-[#9BA7B4] border border-[#262E38] font-sans normal-case tracking-normal">
-              {inventory.length} SKUs cataloged
-            </span>
-          </h1>
-          <p className="text-xs text-[#9BA7B4] mt-1">
+          <div className="flex items-center gap-3">
+            <h1 className="text-2xl sm:text-3xl font-black text-slate-100 font-header uppercase tracking-wider flex items-center gap-2.5">
+              <span>{t.navInventory || 'PARTS & INVENTORY CONTROL'}</span>
+              <span className="text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-[#1A2029] text-[#00E6C3] border border-[#262E38]">
+                {inventory.length} SKUs
+              </span>
+            </h1>
+          </div>
+          <p className="text-xs text-slate-400 mt-1">
             Real-time warehouse stock tracking, bin locations, wholesale margins, and reorder levels.
           </p>
         </div>
 
-        <button
-          id="add-new-part-btn"
-          onClick={() => {
-            setPartToEdit(null);
-            setIsAddModalOpen(true);
-          }}
-          className="flex items-center gap-2 bg-[#FF4E14] hover:bg-[#ff6a3d] text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-md shadow-[#FF4E14]/20 transition-all self-start sm:self-auto uppercase tracking-wider"
-        >
-          <Plus className="w-4 h-4" />
-          <span>+ Add New Part</span>
-        </button>
+        {/* Header Action Buttons */}
+        <div className="flex items-center gap-2.5">
+          {currentRole === 'Garage Owner' ? (
+            <button
+              id="add-new-part-btn"
+              onClick={() => {
+                setPartToEdit(null);
+                setIsAddModalOpen(true);
+              }}
+              className="flex items-center gap-2 bg-[#FF4E14] hover:bg-[#ff6433] text-white text-xs font-bold font-header uppercase tracking-wider px-4 py-2.5 rounded-xl shadow-lg shadow-[#FF4E14]/25 transition-all border border-[#FF4E14]/50 hover:scale-[1.02] active:scale-[0.98]"
+            >
+              <Plus className="w-4 h-4" />
+              <span>+ Add New Part</span>
+            </button>
+          ) : (
+            <div className="px-3 py-1.5 rounded-lg bg-[#1A2029] border border-[#262E38] text-[11px] font-mono text-[#9BA7B4] flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-[#00E6C3]" />
+              <span>{currentRole === 'Technician' ? 'Technician View (Read-Only)' : 'Advisor Catalog (Read-Only)'}</span>
+            </div>
+          )}
+        </div>
       </div>
 
-      {/* Filter & Search Controls Bar */}
-      <div className="p-4 rounded-2xl bg-[#12161D]/80 border border-[#262E38] space-y-3">
-        {/* Status Tab Filter Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-1.5 p-1 bg-[#0A0D12] rounded-xl border border-[#262E38] text-xs">
+      {/* KPI Stat Cards Bar */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        
+        {/* Total Stock Units */}
+        <div className="p-4 rounded-2xl bg-[#12161D] border border-[#262E38] relative overflow-hidden group hover:border-[#3A4552] transition-colors">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider font-header">
+              Physical Stock Units
+            </span>
+            <div className="w-8 h-8 rounded-lg bg-[#00E6C3]/10 text-[#00E6C3] border border-[#00E6C3]/20 flex items-center justify-center">
+              <Boxes className="w-4 h-4" />
+            </div>
+          </div>
+          <div className="text-2xl sm:text-3xl font-black text-slate-100 font-mono mt-2">
+            {totalStockCount.toLocaleString()}
+          </div>
+          <div className="text-[11px] text-slate-400 mt-1 flex items-center gap-1.5">
+            <span className="text-[#00E6C3] font-bold font-mono">{stockCounts['In Stock']}</span> SKUs healthy
+          </div>
+          <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#00E6C3]/40" />
+        </div>
+
+        {/* Low Stock Alerts */}
+        <div
+          onClick={() => setInventoryFilterState('Low Stock')}
+          className="p-4 rounded-2xl bg-[#12161D] border border-[#262E38] relative overflow-hidden group hover:border-[#FFC53D]/50 cursor-pointer transition-colors"
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider font-header">
+              Low Stock Alerts
+            </span>
+            <div className="w-8 h-8 rounded-lg bg-[#FFC53D]/10 text-[#FFC53D] border border-[#FFC53D]/20 flex items-center justify-center">
+              <AlertTriangle className="w-4 h-4" />
+            </div>
+          </div>
+          <div className="text-2xl sm:text-3xl font-black text-[#FFC53D] font-mono mt-2">
+            {stockCounts['Low Stock']}
+          </div>
+          <div className="text-[11px] text-slate-400 mt-1">
+            Below reorder threshold
+          </div>
+          <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#FFC53D]/60" />
+        </div>
+
+        {/* Out of Stock Alerts */}
+        <div
+          onClick={() => setInventoryFilterState('Out of Stock')}
+          className="p-4 rounded-2xl bg-[#12161D] border border-[#262E38] relative overflow-hidden group hover:border-[#FF3B4E]/50 cursor-pointer transition-colors"
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider font-header">
+              Out of Stock (Zero)
+            </span>
+            <div className="w-8 h-8 rounded-lg bg-[#FF3B4E]/10 text-[#FF3B4E] border border-[#FF3B4E]/20 flex items-center justify-center">
+              <ShieldAlert className="w-4 h-4" />
+            </div>
+          </div>
+          <div className="text-2xl sm:text-3xl font-black text-[#FF3B4E] font-mono mt-2">
+            {stockCounts['Out of Stock']}
+          </div>
+          <div className="text-[11px] text-slate-400 mt-1">
+            Requires procurement
+          </div>
+          <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#FF3B4E]/80" />
+        </div>
+
+        {/* Valuation Total */}
+        <div className="p-4 rounded-2xl bg-[#12161D] border border-[#262E38] relative overflow-hidden group hover:border-[#3A4552] transition-colors">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider font-header">
+              Inventory Valuation
+            </span>
+            <div className="w-8 h-8 rounded-lg bg-[#35D07F]/10 text-[#35D07F] border border-[#35D07F]/20 flex items-center justify-center">
+              <DollarSign className="w-4 h-4" />
+            </div>
+          </div>
+          <div className="text-xl sm:text-2xl font-black text-slate-100 font-mono mt-2">
+            ฿{totalCostValuation.toLocaleString()}
+          </div>
+          <div className="text-[11px] text-[#35D07F] font-mono mt-1 flex items-center justify-between">
+            <span>Retail: ฿{totalRetailValuation.toLocaleString()}</span>
+          </div>
+          <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#35D07F]/60" />
+        </div>
+
+      </div>
+
+      {/* Multi-Filter & Search Bar */}
+      <div className="p-4 rounded-2xl bg-[#12161D] border border-[#262E38] space-y-3 shadow-md">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          
+          {/* Stock Status Tabs */}
+          <div className="flex flex-wrap items-center gap-1.5 p-1 bg-[#1A2029] rounded-xl border border-[#262E38] text-xs">
             {(['All', 'In Stock', 'Low Stock', 'Out of Stock'] as const).map((status) => {
-              const tone =
-                status === 'In Stock'
-                  ? 'shadow-[#35D07F]/40'
-                  : status === 'Low Stock'
-                  ? 'shadow-[#FFC53D]/40'
-                  : status === 'Out of Stock'
-                  ? 'shadow-[#FF3B4E]/40'
-                  : 'shadow-[#FF4E14]/40';
+              const isActive = inventoryFilterState === status;
               return (
                 <button
                   key={status}
                   id={`filter-status-${status.toLowerCase().replace(/\s+/g, '-')}`}
                   onClick={() => setInventoryFilterState(status)}
-                  className={`px-3 py-1.5 rounded-lg font-semibold transition-all flex items-center gap-1.5 ${
-                    inventoryFilterState === status
-                      ? `bg-[#FF4E14] text-white shadow-sm ${tone}`
-                      : 'text-[#9BA7B4] hover:text-[#F3F5F7]'
+                  className={`px-3 py-1.5 rounded-lg font-bold font-header uppercase tracking-wider transition-all flex items-center gap-2 ${
+                    isActive
+                      ? status === 'Out of Stock'
+                        ? 'bg-[#FF3B4E] text-white shadow-md shadow-[#FF3B4E]/30'
+                        : status === 'Low Stock'
+                        ? 'bg-[#FFC53D] text-black shadow-md shadow-[#FFC53D]/30'
+                        : 'bg-[#00E6C3] text-black shadow-md shadow-[#00E6C3]/30'
+                      : 'text-slate-400 hover:text-slate-200 hover:bg-[#20272F]'
                   }`}
                 >
                   <span>{status}</span>
                   <span
-                    className={`text-[10px] px-1.5 py-0.2 rounded-full ${
-                      inventoryFilterState === status
-                        ? 'bg-white/20 text-white'
-                        : 'bg-[#1A2029] text-[#9BA7B4]'
+                    className={`text-[10px] font-mono font-bold px-1.5 py-0.2 rounded-full ${
+                      isActive
+                        ? 'bg-black/20 text-current'
+                        : 'bg-[#12161D] text-slate-400 border border-[#262E38]'
                     }`}
                   >
                     {stockCounts[status]}
@@ -176,243 +292,366 @@ export const InventoryScreen: React.FC = () => {
             })}
           </div>
 
-          {/* Search & Category selector */}
+          {/* Search & Category Filter Controls */}
           <div className="flex flex-wrap items-center gap-2.5">
+            
             {/* Search Input */}
-            <div className="relative">
-              <Search className="w-3.5 h-3.5 text-[#5C6773] absolute left-3 top-2.5" />
+            <div className="relative flex-1 sm:w-64">
+              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-3" />
               <input
                 id="inventory-search-input"
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search name, SKU, bin..."
-                className="bg-[#0A0D12] border border-[#262E38] text-[#F3F5F7] text-xs rounded-xl pl-8 pr-3 py-2 w-48 sm:w-60 focus:outline-none focus:ring-2 focus:ring-[#00E6C3]/50 placeholder:text-[#5C6773]"
+                placeholder="Search name, SKU, bin, vehicle..."
+                className="w-full bg-[#1A2029] border border-[#262E38] text-slate-100 text-xs rounded-xl pl-9 pr-8 py-2.5 focus:outline-none focus:border-[#00E6C3] transition-colors"
               />
+              {searchQuery && (
+                <button
+                  onClick={() => setSearchQuery('')}
+                  className="absolute right-2.5 top-2.5 text-slate-400 hover:text-slate-200"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
             </div>
 
             {/* Category Dropdown */}
-            <div className="flex items-center gap-1 bg-[#0A0D12] border border-[#262E38] rounded-xl px-2.5 py-1.5 text-xs text-[#9BA7B4]">
-              <Filter className="w-3.5 h-3.5 text-[#5C6773]" />
+            <div className="flex items-center gap-1.5 bg-[#1A2029] border border-[#262E38] rounded-xl px-3 py-2 text-xs text-slate-300">
+              <Filter className="w-3.5 h-3.5 text-[#00E6C3]" />
               <select
                 id="inventory-category-select"
                 value={selectedCategory}
                 onChange={(e) => setSelectedCategory(e.target.value)}
-                className="bg-transparent text-[#F3F5F7] text-xs font-medium focus:outline-none cursor-pointer"
+                className="bg-transparent text-slate-200 text-xs font-semibold focus:outline-none cursor-pointer"
               >
                 {categories.map((c) => (
-                  <option key={c} value={c} className="bg-[#12161D] text-[#F3F5F7]">
+                  <option key={c} value={c} className="bg-[#12161D] text-slate-200">
                     {c} {c === 'All' ? 'Categories' : ''}
                   </option>
                 ))}
               </select>
             </div>
+
+            {/* Reset Filters action button if active */}
+            {isFiltered && (
+              <button
+                onClick={handleClearFilters}
+                className="px-3 py-2 rounded-xl bg-[#1A2029] hover:bg-[#20272F] text-slate-400 hover:text-slate-200 text-xs font-bold font-header uppercase tracking-wider border border-[#262E38] transition-colors flex items-center gap-1.5"
+                title="Clear all active filters"
+              >
+                <X className="w-3.5 h-3.5" />
+                <span>Reset</span>
+              </button>
+            )}
+
           </div>
         </div>
       </div>
 
       {/* Main Inventory Data Table */}
-      <div className="border border-[#262E38] rounded-2xl overflow-hidden bg-[#12161D]/60 shadow-md">
+      <div className="border border-[#262E38] rounded-2xl overflow-hidden bg-[#12161D] shadow-xl">
         <div className="overflow-x-auto custom-scrollbar">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[#1A2029]/80 text-[#9BA7B4] font-semibold border-b border-[#262E38] uppercase tracking-wider text-[11px]">
+            <thead className="bg-[#1A2029] text-slate-400 font-bold font-header uppercase tracking-wider text-[11px] border-b border-[#262E38] select-none">
               <tr>
+                {/* Part Name & SKU */}
                 <th
                   onClick={() => handleSort('name')}
-                  className="p-3.5 cursor-pointer hover:text-[#F3F5F7]"
+                  className="p-3.5 cursor-pointer hover:text-[#00E6C3] transition-colors"
                 >
                   <div className="flex items-center gap-1.5">
                     <span>Part Name & SKU</span>
-                    <ArrowUpDown className="w-3 h-3" />
+                    {sortField === 'name' ? (
+                      sortAsc ? <ArrowUp className="w-3 h-3 text-[#00E6C3]" /> : <ArrowDown className="w-3 h-3 text-[#00E6C3]" />
+                    ) : (
+                      <ArrowUpDown className="w-3 h-3 text-slate-600" />
+                    )}
                   </div>
                 </th>
+
+                {/* Category */}
                 <th
                   onClick={() => handleSort('category')}
-                  className="p-3.5 cursor-pointer hover:text-[#F3F5F7]"
+                  className="p-3.5 cursor-pointer hover:text-[#00E6C3] transition-colors"
                 >
                   <div className="flex items-center gap-1.5">
                     <span>Category</span>
-                    <ArrowUpDown className="w-3 h-3" />
+                    {sortField === 'category' ? (
+                      sortAsc ? <ArrowUp className="w-3 h-3 text-[#00E6C3]" /> : <ArrowDown className="w-3 h-3 text-[#00E6C3]" />
+                    ) : (
+                      <ArrowUpDown className="w-3 h-3 text-slate-600" />
+                    )}
                   </div>
                 </th>
+
+                {/* Bin / Rack Location */}
                 <th
                   onClick={() => handleSort('binLocation')}
-                  className="p-3.5 text-center cursor-pointer hover:text-[#F3F5F7]"
+                  className="p-3.5 text-center cursor-pointer hover:text-[#00E6C3] transition-colors"
                 >
                   <div className="flex items-center justify-center gap-1.5">
                     <span>Bin / Rack</span>
-                    <ArrowUpDown className="w-3 h-3" />
+                    {sortField === 'binLocation' ? (
+                      sortAsc ? <ArrowUp className="w-3 h-3 text-[#00E6C3]" /> : <ArrowDown className="w-3 h-3 text-[#00E6C3]" />
+                    ) : (
+                      <ArrowUpDown className="w-3 h-3 text-slate-600" />
+                    )}
                   </div>
                 </th>
-                <th
-                  onClick={() => handleSort('cost')}
-                  className="p-3.5 text-right cursor-pointer hover:text-[#F3F5F7]"
-                >
-                  <div className="flex items-center justify-end gap-1.5">
-                    <span>Cost</span>
-                    <ArrowUpDown className="w-3 h-3" />
-                  </div>
-                </th>
+
+                {/* Wholesale Cost (Hidden for Technician) */}
+                {currentRole !== 'Technician' && (
+                  <th
+                    onClick={() => handleSort('cost')}
+                    className="p-3.5 text-right cursor-pointer hover:text-[#00E6C3] transition-colors"
+                  >
+                    <div className="flex items-center justify-end gap-1.5">
+                      <span>Cost</span>
+                      {sortField === 'cost' ? (
+                        sortAsc ? <ArrowUp className="w-3 h-3 text-[#00E6C3]" /> : <ArrowDown className="w-3 h-3 text-[#00E6C3]" />
+                      ) : (
+                        <ArrowUpDown className="w-3 h-3 text-slate-600" />
+                      )}
+                    </div>
+                  </th>
+                )}
+
+                {/* Retail Price */}
                 <th
                   onClick={() => handleSort('retail')}
-                  className="p-3.5 text-right cursor-pointer hover:text-[#F3F5F7]"
+                  className="p-3.5 text-right cursor-pointer hover:text-[#00E6C3] transition-colors"
                 >
                   <div className="flex items-center justify-end gap-1.5">
                     <span>Retail</span>
-                    <ArrowUpDown className="w-3 h-3" />
+                    {sortField === 'retail' ? (
+                      sortAsc ? <ArrowUp className="w-3 h-3 text-[#00E6C3]" /> : <ArrowDown className="w-3 h-3 text-[#00E6C3]" />
+                    ) : (
+                      <ArrowUpDown className="w-3 h-3 text-slate-600" />
+                    )}
                   </div>
                 </th>
-                <th className="p-3.5 text-right">Margin %</th>
+
+                {/* Margin % (Hidden for Technician) */}
+                {currentRole !== 'Technician' && (
+                  <th className="p-3.5 text-right">Margin %</th>
+                )}
+
+                {/* Quantity */}
                 <th
                   onClick={() => handleSort('quantity')}
-                  className="p-3.5 text-center cursor-pointer hover:text-[#F3F5F7]"
+                  className="p-3.5 text-center cursor-pointer hover:text-[#00E6C3] transition-colors"
                 >
                   <div className="flex items-center justify-center gap-1.5">
                     <span>Stock Qty</span>
-                    <ArrowUpDown className="w-3 h-3" />
+                    {sortField === 'quantity' ? (
+                      sortAsc ? <ArrowUp className="w-3 h-3 text-[#00E6C3]" /> : <ArrowDown className="w-3 h-3 text-[#00E6C3]" />
+                    ) : (
+                      <ArrowUpDown className="w-3 h-3 text-slate-600" />
+                    )}
                   </div>
                 </th>
+
+                {/* Status Badge */}
                 <th
                   onClick={() => handleSort('status')}
-                  className="p-3.5 text-center cursor-pointer hover:text-[#F3F5F7]"
+                  className="p-3.5 text-center cursor-pointer hover:text-[#00E6C3] transition-colors"
                 >
                   <div className="flex items-center justify-center gap-1.5">
                     <span>Status</span>
-                    <ArrowUpDown className="w-3 h-3" />
+                    {sortField === 'status' ? (
+                      sortAsc ? <ArrowUp className="w-3 h-3 text-[#00E6C3]" /> : <ArrowDown className="w-3 h-3 text-[#00E6C3]" />
+                    ) : (
+                      <ArrowUpDown className="w-3 h-3 text-slate-600" />
+                    )}
                   </div>
                 </th>
-                <th className="p-3.5 text-right">Actions</th>
+
+                {/* Actions */}
+                <th className="p-3.5 text-right font-header">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#262E38]/80 text-[#F3F5F7]">
+
+            <tbody className="divide-y divide-[#262E38] text-slate-200">
               {filteredInventory.length > 0 ? (
                 filteredInventory.map((part) => {
-                  const marginPercent = ((part.retail - part.cost) / part.retail) * 100;
+                  const marginPercent = part.retail > 0 ? ((part.retail - part.cost) / part.retail) * 100 : 0;
+
+                  // Derive dynamic status styling
+                  let statusBadgeClass = 'bg-[#35D07F]/15 text-[#35D07F] border-[#35D07F]/40';
+                  let statusDotClass = 'bg-[#35D07F]';
+
+                  if (part.quantity === 0) {
+                    statusBadgeClass = 'bg-[#FF3B4E]/15 text-[#FF3B4E] border-[#FF3B4E]/40';
+                    statusDotClass = 'bg-[#FF3B4E]';
+                  } else if (part.quantity <= part.reorderThreshold) {
+                    statusBadgeClass = 'bg-[#FFC53D]/15 text-[#FFC53D] border-[#FFC53D]/40';
+                    statusDotClass = 'bg-[#FFC53D]';
+                  }
 
                   return (
                     <tr
                       key={part.id}
                       id={`inventory-row-${part.id}`}
+                      className="hover:bg-[#1A2029]/80 transition-colors group cursor-pointer"
                       onClick={() => openPartDrawer(part.id)}
-                      className="hover:bg-[#1A2029]/40 transition-colors group cursor-pointer"
                     >
                       {/* Name & SKU */}
                       <td className="p-3.5">
-                        <div className="font-bold text-[#F3F5F7] group-hover:text-[#00E6C3] transition-colors">
-                          {part.name}
+                        <div className="font-bold text-slate-100 group-hover:text-[#00E6C3] transition-colors flex items-center gap-2">
+                          <span>{part.name}</span>
                         </div>
-                        <div className="text-[11px] font-mono text-[#9BA7B4] mt-0.5">
-                          {part.partNumber || part.id}
+                        <div className="text-[11px] font-mono text-slate-400 mt-0.5 flex items-center gap-2">
+                          <span className="text-[#00E6C3]/80 font-semibold">{part.partNumber || part.id}</span>
+                          {part.supplier && (
+                            <span className="text-slate-500">• {part.supplier}</span>
+                          )}
                         </div>
                       </td>
 
                       {/* Category */}
                       <td className="p-3.5">
-                        <span className="px-2 py-0.5 rounded bg-[#1A2029] border border-[#262E38] text-[#9BA7B4] font-medium text-[11px]">
+                        <span className="px-2.5 py-1 rounded-lg bg-[#1A2029] border border-[#262E38] text-slate-300 font-bold font-header uppercase tracking-wider text-[10px]">
                           {part.category}
                         </span>
                       </td>
 
                       {/* Bin Location */}
                       <td className="p-3.5 text-center">
-                        <span className="font-mono font-bold text-[#F3F5F7] bg-[#0A0D12] px-2 py-0.5 rounded border border-[#262E38]">
+                        <span className="font-mono font-bold text-slate-200 bg-[#0A0D12] px-2.5 py-1 rounded-lg border border-[#262E38] text-xs">
                           {part.binLocation}
                         </span>
                       </td>
 
-                      {/* Wholesale Cost */}
-                      <td className="p-3.5 text-right font-mono text-[#9BA7B4]">
-                        ฿{part.cost.toLocaleString()}
-                      </td>
+                      {/* Wholesale Cost (Hidden for Technician) */}
+                      {currentRole !== 'Technician' && (
+                        <td className="p-3.5 text-right font-mono text-slate-400">
+                          ฿{part.cost.toLocaleString()}
+                        </td>
+                      )}
 
                       {/* Retail Price */}
-                      <td className="p-3.5 text-right font-mono font-bold text-[#F3F5F7]">
+                      <td className="p-3.5 text-right font-mono font-bold text-[#00E6C3]">
                         ฿{part.retail.toLocaleString()}
                       </td>
 
-                      {/* Profit Margin */}
-                      <td className="p-3.5 text-right font-mono text-[#35D07F] font-medium">
-                        {marginPercent.toFixed(0)}%
-                      </td>
+                      {/* Profit Margin (Hidden for Technician) */}
+                      {currentRole !== 'Technician' && (
+                        <td className="p-3.5 text-right font-mono font-bold text-slate-200">
+                          <span className={marginPercent >= 50 ? 'text-[#35D07F]' : marginPercent >= 30 ? 'text-slate-200' : 'text-[#FFC53D]'}>
+                            {marginPercent.toFixed(0)}%
+                          </span>
+                        </td>
+                      )}
 
-                      {/* Stock Quantity */}
+                      {/* Stock Quantity & Meter */}
                       <td className="p-3.5 text-center">
-                        <div className="font-mono font-bold text-sm text-[#F3F5F7]">
-                          {part.quantity}
+                        <div className="font-mono font-bold text-sm text-slate-100 flex items-center justify-center gap-1.5">
+                          <span>{part.quantity}</span>
+                          <span className="text-[10px] text-slate-500 font-normal">/ {part.reorderThreshold} min</span>
                         </div>
-                        <span className="text-[10px] text-[#5C6773] block">
-                          min: {part.reorderThreshold}
-                        </span>
+                        <div className="w-16 mx-auto bg-[#0A0D12] rounded-full h-1.5 mt-1 overflow-hidden border border-[#262E38]">
+                          <div
+                            className={`h-full rounded-full ${
+                              part.quantity === 0
+                                ? 'bg-[#FF3B4E] w-0'
+                                : part.quantity <= part.reorderThreshold
+                                ? 'bg-[#FFC53D]'
+                                : 'bg-[#00E6C3]'
+                            }`}
+                            style={{
+                              width: `${Math.min(100, (part.quantity / (part.reorderThreshold * 2.5)) * 100)}%`,
+                            }}
+                          />
+                        </div>
                       </td>
 
                       {/* Status Badge */}
                       <td className="p-3.5 text-center">
                         <span
-                          className={`px-2.5 py-1 rounded-full text-[11px] font-bold border ${
-                            part.status === 'In Stock'
-                              ? 'bg-[#35D07F]/20 text-[#35D07F] border-[#35D07F]/30'
-                              : part.status === 'Low Stock'
-                              ? 'bg-[#FFC53D]/20 text-[#FFC53D] border-[#FFC53D]/30'
-                              : 'bg-[#FF3B4E]/20 text-[#FF3B4E] border-[#FF3B4E]/30'
-                          }`}
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border ${statusBadgeClass}`}
                         >
-                          {part.status}
+                          <span className={`w-1.5 h-1.5 rounded-full ${statusDotClass}`} />
+                          <span>{part.status}</span>
                         </span>
                       </td>
 
                       {/* Row Actions */}
-                      <td className="p-3.5 text-right">
-                        <div className="flex items-center justify-end gap-1.5" onClick={(e) => e.stopPropagation()}>
+                      <td className="p-3.5 text-right" onClick={(e) => e.stopPropagation()}>
+                        <div className="flex items-center justify-end gap-1.5">
+                          {/* Inspect Drawer */}
                           <button
                             id={`inspect-part-${part.id}`}
                             onClick={() => openPartDrawer(part.id)}
-                            className="p-1.5 rounded-lg bg-[#1A2029] hover:bg-[#262E38] text-[#9BA7B4] hover:text-[#00E6C3] transition-colors"
-                            title="Inspect part drawer"
+                            className="p-1.5 rounded-lg bg-[#1A2029] hover:bg-[#20272F] text-slate-300 hover:text-[#00E6C3] border border-[#262E38] transition-colors"
+                            title="Inspect part details & history"
                           >
                             <Eye className="w-3.5 h-3.5" />
                           </button>
-                          <button
-                            id={`restock-part-${part.id}`}
-                            onClick={() => setPartToRestock(part)}
-                            className="p-1.5 rounded-lg bg-[#35D07F]/20 hover:bg-[#35D07F] text-[#35D07F] hover:text-[#0A0D12] transition-colors border border-[#35D07F]/30"
-                            title="Restock units"
-                          >
-                            <RotateCcw className="w-3.5 h-3.5" />
-                          </button>
-                          <button
-                            id={`edit-part-${part.id}`}
-                            onClick={() => {
-                              setPartToEdit(part);
-                              setIsAddModalOpen(true);
-                            }}
-                            className="p-1.5 rounded-lg bg-[#1A2029] hover:bg-[#262E38] text-[#9BA7B4] hover:text-[#F3F5F7] transition-colors"
-                            title="Edit part specs"
-                          >
-                            <Edit2 className="w-3.5 h-3.5" />
-                          </button>
+
+                          {/* Restock & Edit only for Garage Owner */}
+                          {currentRole === 'Garage Owner' && (
+                            <>
+                              <button
+                                id={`restock-part-${part.id}`}
+                                onClick={() => setPartToRestock(part)}
+                                className="p-1.5 rounded-lg bg-[#00E6C3]/10 hover:bg-[#00E6C3]/20 text-[#00E6C3] border border-[#00E6C3]/30 transition-colors"
+                                title="Restock units"
+                              >
+                                <RotateCcw className="w-3.5 h-3.5" />
+                              </button>
+
+                              <button
+                                id={`edit-part-${part.id}`}
+                                onClick={() => {
+                                  setPartToEdit(part);
+                                  setIsAddModalOpen(true);
+                                }}
+                                className="p-1.5 rounded-lg bg-[#1A2029] hover:bg-[#20272F] text-slate-300 hover:text-slate-100 border border-[#262E38] transition-colors"
+                                title="Edit part specs"
+                              >
+                                <Edit2 className="w-3.5 h-3.5" />
+                              </button>
+                            </>
+                          )}
                         </div>
                       </td>
                     </tr>
                   );
                 })
               ) : (
+                /* Empty State */
                 <tr>
-                  <td colSpan={9} className="p-10 text-center text-[#9BA7B4]">
-                    <Boxes className="w-8 h-8 mx-auto text-[#5C6773] mb-2" />
-                    <p className="font-semibold text-sm text-[#F3F5F7]">No parts match these filters</p>
-                    <p className="text-xs text-[#5C6773] mt-1">
-                      Try adjusting your search, category, or stock-status filters.
+                  <td colSpan={9} className="p-12 text-center text-slate-400">
+                    <div className="w-14 h-14 rounded-2xl bg-[#1A2029] border border-[#262E38] flex items-center justify-center mx-auto mb-3 text-slate-500">
+                      <Boxes className="w-7 h-7" />
+                    </div>
+                    <p className="font-header font-bold text-base text-slate-200 uppercase tracking-wider">
+                      No parts match these filters
                     </p>
-                    {hasActiveFilters && (
+                    <p className="text-xs text-slate-400 mt-1 max-w-sm mx-auto">
+                      {searchQuery
+                        ? `No SKUs matched query "${searchQuery}" in ${selectedCategory} category.`
+                        : `No inventory records match the current status and category filters.`}
+                    </p>
+                    <div className="mt-4 flex items-center justify-center gap-3">
                       <button
-                        id="clear-inventory-filters-btn"
-                        onClick={clearFilters}
-                        className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold uppercase tracking-wider rounded-xl bg-[#FF4E14] hover:bg-[#ff6a3d] text-white transition-colors shadow-md shadow-[#FF4E14]/20"
+                        onClick={handleClearFilters}
+                        className="px-4 py-2 bg-[#1A2029] hover:bg-[#20272F] text-slate-200 text-xs font-bold font-header uppercase tracking-wider rounded-xl border border-[#262E38] transition-colors"
                       >
-                        <RotateCcw className="w-3.5 h-3.5" />
                         Clear All Filters
                       </button>
-                    )}
+                      <button
+                        onClick={() => {
+                          setPartToEdit(null);
+                          setIsAddModalOpen(true);
+                        }}
+                        className="px-4 py-2 bg-[#FF4E14] hover:bg-[#ff6433] text-white text-xs font-bold font-header uppercase tracking-wider rounded-xl shadow-md shadow-[#FF4E14]/20 transition-all flex items-center gap-1.5"
+                      >
+                        <Plus className="w-3.5 h-3.5" />
+                        <span>Register New Part</span>
+                      </button>
+                    </div>
                   </td>
                 </tr>
               )}
@@ -421,7 +660,7 @@ export const InventoryScreen: React.FC = () => {
         </div>
       </div>
 
-      {/* Slide-over Drawer */}
+      {/* Slide-over Right Drawer */}
       <PartDetailDrawer />
 
       {/* Add / Edit Part Modal */}

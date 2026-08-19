@@ -93,13 +93,13 @@ export const BillingScreen: React.FC = () => {
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-100 tracking-tight flex items-center gap-2.5">
+          <h1 className="text-2xl font-bold font-display uppercase tracking-wide text-[#F3F5F7] flex items-center gap-2.5">
             Quotations & Billing Center
-            <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
+            <span className="text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-[#1A2029] text-[#00E6C3] border border-[#262E38]">
               {repairOrders.length} Invoices
             </span>
           </h1>
-          <p className="text-xs text-slate-400 mt-1">
+          <p className="text-xs text-[#9BA7B4] font-mono mt-1">
             Track repair estimates, customer approvals, tax calculations, and cash flow payments.
           </p>
         </div>
@@ -107,43 +107,43 @@ export const BillingScreen: React.FC = () => {
 
       {/* Revenue KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="p-4 rounded-2xl bg-slate-900/80 border border-slate-800 flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-blue-500/20 text-blue-400 border border-blue-500/30 flex items-center justify-center shrink-0">
+        <div className="p-4 rounded-2xl bg-[#12161D] border border-[#262E38] flex items-center gap-4">
+          <div className="w-12 h-12 rounded-xl bg-[#00E6C3]/10 text-[#00E6C3] border border-[#00E6C3]/20 flex items-center justify-center shrink-0">
             <DollarSign className="w-6 h-6" />
           </div>
           <div>
-            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block">
+            <span className="text-xs font-mono font-bold text-[#9BA7B4] uppercase tracking-wider block">
               Total Invoiced Billed
             </span>
-            <div className="text-xl font-black text-slate-100 font-mono mt-0.5">
+            <div className="text-xl font-black text-[#F3F5F7] font-mono mt-0.5">
               ฿{totalBilled.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
             </div>
           </div>
         </div>
 
-        <div className="p-4 rounded-2xl bg-slate-900/80 border border-slate-800 flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center shrink-0">
+        <div className="p-4 rounded-2xl bg-[#12161D] border border-[#262E38] flex items-center gap-4">
+          <div className="w-12 h-12 rounded-xl bg-[#35D07F]/10 text-[#35D07F] border border-[#35D07F]/20 flex items-center justify-center shrink-0">
             <CheckCircle2 className="w-6 h-6" />
           </div>
           <div>
-            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block">
+            <span className="text-xs font-mono font-bold text-[#9BA7B4] uppercase tracking-wider block">
               Total Revenue Collected
             </span>
-            <div className="text-xl font-black text-emerald-400 font-mono mt-0.5">
+            <div className="text-xl font-black text-[#35D07F] font-mono mt-0.5">
               ฿{totalPaid.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
             </div>
           </div>
         </div>
 
-        <div className="p-4 rounded-2xl bg-slate-900/80 border border-slate-800 flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center justify-center shrink-0">
+        <div className="p-4 rounded-2xl bg-[#12161D] border border-[#262E38] flex items-center gap-4">
+          <div className="w-12 h-12 rounded-xl bg-[#FFC53D]/10 text-[#FFC53D] border border-[#FFC53D]/20 flex items-center justify-center shrink-0">
             <Clock className="w-6 h-6" />
           </div>
           <div>
-            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block">
+            <span className="text-xs font-mono font-bold text-[#9BA7B4] uppercase tracking-wider block">
               Pending Receivables
             </span>
-            <div className="text-xl font-black text-amber-400 font-mono mt-0.5">
+            <div className="text-xl font-black text-[#FFC53D] font-mono mt-0.5">
               ฿{totalPending.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
             </div>
           </div>
@@ -151,17 +151,17 @@ export const BillingScreen: React.FC = () => {
       </div>
 
       {/* Filter & Search Bar */}
-      <div className="p-4 rounded-2xl bg-slate-900/80 border border-slate-800 flex flex-wrap items-center justify-between gap-3">
+      <div className="p-4 rounded-2xl bg-[#12161D] border border-[#262E38] flex flex-wrap items-center justify-between gap-3">
         {/* Status Filter Buttons */}
-        <div className="flex flex-wrap items-center gap-1.5 p-1 bg-slate-800/80 rounded-xl border border-slate-700/80 text-xs">
+        <div className="flex flex-wrap items-center gap-1.5 p-1 bg-[#1A2029] rounded-xl border border-[#262E38] text-xs">
           {(['All', 'Paid', 'Pending', 'Approved', 'Sent', 'Draft'] as const).map((status) => (
             <button
               key={status}
               onClick={() => setStatusFilter(status)}
-              className={`px-3 py-1.5 rounded-lg font-semibold transition-all ${
+              className={`px-3 py-1.5 rounded-lg font-mono font-semibold transition-all ${
                 statusFilter === status
-                  ? 'bg-blue-600 text-white shadow-sm'
-                  : 'text-slate-400 hover:text-slate-200'
+                  ? 'bg-[#FF4E14] text-white shadow-sm'
+                  : 'text-[#9BA7B4] hover:text-[#F3F5F7]'
               }`}
             >
               {status}
@@ -171,23 +171,23 @@ export const BillingScreen: React.FC = () => {
 
         {/* Search Bar */}
         <div className="relative w-full sm:w-64">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+          <Search className="w-4 h-4 text-[#9BA7B4] absolute left-3 top-2.5" />
           <input
             id="billing-search-input"
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search invoice, customer, plate..."
-            className="w-full bg-slate-800 border border-slate-700 text-slate-100 text-xs rounded-xl pl-9 pr-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+            className="w-full bg-[#1A2029] border border-[#262E38] text-[#F3F5F7] text-xs rounded-xl pl-9 pr-3 py-2 focus:outline-none focus:border-[#00E6C3]"
           />
         </div>
       </div>
 
       {/* Billing & Invoice Table */}
-      <div className="border border-slate-800 rounded-2xl overflow-hidden bg-slate-900/60 shadow-md">
+      <div className="border border-[#262E38] rounded-2xl overflow-hidden bg-[#12161D] shadow-md">
         <div className="overflow-x-auto custom-scrollbar">
           <table className="w-full text-left text-xs">
-            <thead className="bg-slate-800/80 text-slate-400 font-semibold border-b border-slate-800 uppercase tracking-wider text-[11px]">
+            <thead className="bg-[#1A2029] text-[#9BA7B4] font-semibold border-b border-[#262E38] uppercase tracking-wider text-[11px] font-mono">
               <tr>
                 <th className="p-3.5">Invoice #</th>
                 <th className="p-3.5">Customer & Vehicle</th>
@@ -198,7 +198,7 @@ export const BillingScreen: React.FC = () => {
                 <th className="p-3.5 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/80 text-slate-200">
+            <tbody className="divide-y divide-[#262E38] text-[#F3F5F7]">
               {filteredOrders.length > 0 ? (
                 filteredOrders.map((job) => {
                   const customer = customers.find((c) => c.id === job.customerId);
@@ -216,53 +216,53 @@ export const BillingScreen: React.FC = () => {
                     <tr
                       key={job.id}
                       id={`billing-row-${job.id}`}
-                      className="hover:bg-slate-800/40 transition-colors group"
+                      className="hover:bg-[#1A2029]/60 transition-colors group"
                     >
                       {/* Invoice No & Date */}
                       <td className="p-3.5">
-                        <div className="font-mono font-bold text-slate-100 group-hover:text-blue-400 transition-colors">
+                        <div className="font-mono font-bold text-[#F3F5F7] group-hover:text-[#00E6C3] transition-colors">
                           INV-{job.id.replace('job_', '')}
                         </div>
-                        <div className="text-[11px] text-slate-400">
+                        <div className="text-[11px] font-mono text-[#9BA7B4]">
                           {new Date(job.createdAt).toLocaleDateString()}
                         </div>
                       </td>
 
                       {/* Customer & Vehicle */}
                       <td className="p-3.5">
-                        <div className="font-semibold text-slate-200">{customer?.name}</div>
-                        <div className="text-[11px] text-slate-400 font-mono flex items-center gap-1.5">
-                          <span className="text-blue-400 font-bold">[{vehicle?.plate}]</span>
+                        <div className="font-semibold text-[#F3F5F7]">{customer?.name}</div>
+                        <div className="text-[11px] text-[#9BA7B4] font-mono flex items-center gap-1.5">
+                          <span className="text-[#00E6C3] font-bold">[{vehicle?.plate}]</span>
                           <span>{vehicle?.make} {vehicle?.model}</span>
                         </div>
                       </td>
 
                       {/* Line Items Snapshot */}
                       <td className="p-3.5">
-                        <div className="text-slate-300">
+                        <div className="text-[#F3F5F7] font-mono">
                           {parts.length} part(s) • {labor.length} labor task(s)
                         </div>
-                        <div className="text-[11px] text-slate-500 truncate max-w-xs">
+                        <div className="text-[11px] text-[#9BA7B4] truncate max-w-xs">
                           {job.reportedIssue}
                         </div>
                       </td>
 
                       {/* Grand Total */}
-                      <td className="p-3.5 text-right font-mono font-bold text-sm text-slate-100">
+                      <td className="p-3.5 text-right font-mono font-bold text-sm text-[#F3F5F7]">
                         ฿{grandTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                       </td>
 
                       {/* Quote Status */}
                       <td className="p-3.5 text-center">
                         <span
-                          className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${
+                          className={`px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold border ${
                             job.quoteStatus === 'Approved'
-                              ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30'
+                              ? 'bg-[#35D07F]/20 text-[#35D07F] border-[#35D07F]/30'
                               : job.quoteStatus === 'Sent'
-                              ? 'bg-blue-500/20 text-blue-300 border-blue-500/30'
+                              ? 'bg-[#00E6C3]/20 text-[#00E6C3] border-[#00E6C3]/30'
                               : job.quoteStatus === 'Declined'
-                              ? 'bg-rose-500/20 text-rose-300 border-rose-500/30'
-                              : 'bg-slate-800 text-slate-400 border-slate-700'
+                              ? 'bg-[#FF3B4E]/20 text-[#FF3B4E] border-[#FF3B4E]/30'
+                              : 'bg-[#1A2029] text-[#9BA7B4] border-[#262E38]'
                           }`}
                         >
                           {job.quoteStatus}
@@ -274,10 +274,10 @@ export const BillingScreen: React.FC = () => {
                         <button
                           id={`toggle-payment-btn-${job.id}`}
                           onClick={() => handleTogglePayment(job.id, job.paymentStatus)}
-                          className={`px-3 py-1 rounded-lg text-xs font-bold transition-all border ${
+                          className={`px-3 py-1 rounded-lg text-xs font-mono font-bold transition-all border ${
                             job.paymentStatus === 'Paid'
-                              ? 'bg-emerald-600/20 text-emerald-300 border-emerald-500/30 hover:bg-emerald-600 hover:text-white'
-                              : 'bg-amber-600/20 text-amber-300 border-amber-500/30 hover:bg-amber-600 hover:text-white'
+                              ? 'bg-[#35D07F]/20 text-[#35D07F] border-[#35D07F]/30 hover:bg-[#35D07F] hover:text-black'
+                              : 'bg-[#FFC53D]/20 text-[#FFC53D] border-[#FFC53D]/30 hover:bg-[#FFC53D] hover:text-black'
                           }`}
                           title="Click to toggle Paid / Pending"
                         >
@@ -291,7 +291,7 @@ export const BillingScreen: React.FC = () => {
                           <button
                             id={`edit-quote-btn-${job.id}`}
                             onClick={() => openJobDetail(job.id, 'quote')}
-                            className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors"
+                            className="p-1.5 rounded-lg bg-[#1A2029] hover:bg-[#20272F] text-[#9BA7B4] hover:text-white transition-colors border border-[#262E38]"
                             title="Edit quote & line items"
                           >
                             <Edit className="w-3.5 h-3.5" />
@@ -299,7 +299,7 @@ export const BillingScreen: React.FC = () => {
                           <button
                             id={`print-invoice-btn-${job.id}`}
                             onClick={() => openPrintInvoice(job.id)}
-                            className="p-1.5 rounded-lg bg-blue-600/20 hover:bg-blue-600 text-blue-400 hover:text-white transition-colors border border-blue-500/30"
+                            className="p-1.5 rounded-lg bg-[#00E6C3]/10 hover:bg-[#00E6C3] text-[#00E6C3] hover:text-black transition-colors border border-[#00E6C3]/30"
                             title="Print Tax Invoice"
                           >
                             <Printer className="w-3.5 h-3.5" />
@@ -311,9 +311,9 @@ export const BillingScreen: React.FC = () => {
                 })
               ) : (
                 <tr>
-                  <td colSpan={7} className="p-8 text-center text-slate-400">
-                    <Receipt className="w-8 h-8 mx-auto text-slate-600 mb-2" />
-                    <p className="font-semibold text-sm text-slate-300">No invoices match selected criteria</p>
+                  <td colSpan={7} className="p-8 text-center text-[#9BA7B4]">
+                    <Receipt className="w-8 h-8 mx-auto text-[#5C6773] mb-2" />
+                    <p className="font-mono font-semibold text-sm text-[#F3F5F7]">No invoices match selected criteria</p>
                   </td>
                 </tr>
               )}

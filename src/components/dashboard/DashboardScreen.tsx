@@ -25,6 +25,10 @@ import { HazardDivider } from '../common/HazardDivider';
 
 export const DashboardScreen: React.FC = () => {
   const {
+    currentRole,
+    activeTechId,
+    setActiveTechId,
+    activeTechnician,
     repairOrders,
     inventory,
     technicians,
@@ -41,6 +45,388 @@ export const DashboardScreen: React.FC = () => {
   } = useShop();
 
   const [dismissedSlaAlert, setDismissedSlaAlert] = useState(false);
+  const [techPartSearch, setTechPartSearch] = useState('');
+
+  // ----------------------------------------------------
+  // TECHNICIAN ROLE SPECIFIC DASHBOARD VIEW
+  // ----------------------------------------------------
+  if (currentRole === 'Technician') {
+    const tech = activeTechnician || technicians.find((t) => t.id === activeTechId) || technicians[0];
+    const techJobs = repairOrders.filter((j) => j.assignedTechId === tech.id);
+    const techActiveJobs = techJobs.filter((j) => j.stage !== 'Closed' && j.stage !== 'Completed');
+    const techInProgressJobs = techJobs.filter((j) => j.stage === 'In Progress');
+    const techWaitingParts = techJobs.filter((j) => j.stage === 'Waiting for Parts');
+    const techCompleted = techJobs.filter((j) => j.stage === 'Completed' || j.stage === 'Closed');
+
+    const filteredTechParts = inventory.filter((p) => {
+      if (!techPartSearch.trim()) return false;
+      const q = techPartSearch.toLowerCase().trim();
+      return (
+        p.name.toLowerCase().includes(q) ||
+        p.partNumber.toLowerCase().includes(q) ||
+        p.category.toLowerCase().includes(q) ||
+        p.binLocation.toLowerCase().includes(q)
+      );
+    });
+
+    const now = new Date('2026-08-19T00:15:00-07:00').getTime();
+
+    return (
+      <div id="tech-dashboard-screen" className="space-y-6 pb-12 animate-in fade-in duration-300">
+        {/* Mechanic Top Header & Sim Bar */}
+        <div className="p-5 rounded-xl bg-gradient-to-r from-[#12161D] via-[#161C24] to-[#0C4A42]/30 border border-[#00E6C3]/30 shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="flex items-center gap-4">
+            {tech.avatarUrl ? (
+              <img
+                src={tech.avatarUrl}
+                alt={tech.name}
+                referrerPolicy="no-referrer"
+                className="w-14 h-14 rounded-xl object-cover border-2 border-[#00E6C3] shadow-[0_0_12px_rgba(0,230,195,0.3)] shrink-0"
+              />
+            ) : (
+              <div className="w-14 h-14 rounded-xl bg-[#0C4A42] border-2 border-[#00E6C3] text-[#00E6C3] font-black text-xl flex items-center justify-center shrink-0">
+                {tech.name.charAt(0)}
+              </div>
+            )}
+            <div>
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#0C4A42] text-[#00E6C3] border border-[#00E6C3]/40 font-bold uppercase tracking-wider">
+                  TECHNICIAN BAY ACTIVE
+                </span>
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#35D07F]/20 text-[#35D07F] border border-[#35D07F]/40 font-bold uppercase">
+                  {tech.status}
+                </span>
+              </div>
+              <h1 className="text-xl md:text-2xl font-bold font-display uppercase tracking-wide text-[#F3F5F7] mt-1">
+                {tech.name}
+              </h1>
+              <p className="text-xs font-mono text-[#9BA7B4]">
+                {tech.role} • Rate: ฿{tech.hourlyRate}/hr • Bay Assigned: Bay #{tech.id.replace('tech_', '0')}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <div className="text-xs font-mono text-[#9BA7B4] bg-[#0A0D12] px-3 py-2 rounded-lg border border-[#262E38]">
+              <span className="text-[#5C6773] block text-[9px] uppercase font-bold">Quick Switch Mechanic</span>
+              <select
+                id="tech-dashboard-switch-select"
+                value={tech.id}
+                onChange={(e) => setActiveTechId(e.target.value)}
+                className="bg-transparent text-[#00E6C3] font-bold text-xs focus:outline-none cursor-pointer mt-0.5"
+              >
+                {technicians.map((tItem) => (
+                  <option key={tItem.id} value={tItem.id} className="bg-[#12161D] text-white">
+                    {tItem.name} ({tItem.role})
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <button
+              id="tech-go-kanban-btn"
+              onClick={() => setCurrentScreen('kanban')}
+              className="flex items-center gap-2 bg-[#00E6C3] hover:bg-[#33ebd0] text-[#0A0D12] text-xs font-display font-bold uppercase tracking-wider px-4 py-2.5 rounded-lg shadow-md shadow-[#00E6C3]/20 transition-all"
+            >
+              <span>MY KANBAN BOARD</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+
+        {/* Technician KPI Cards Grid */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="p-4 rounded-lg bg-[#12161D] border border-[#262E38] shadow-sm">
+            <div className="text-[10px] font-mono font-bold text-[#9BA7B4] uppercase tracking-wider">
+              Assigned Active Orders
+            </div>
+            <div className="text-2xl md:text-3xl font-black font-display text-[#F3F5F7] mt-1 flex items-baseline gap-2">
+              {techActiveJobs.length}
+              <span className="text-xs font-mono text-[#5C6773] font-normal">in bay</span>
+            </div>
+            <div className="text-[11px] font-mono text-[#00E6C3] mt-2 flex items-center gap-1">
+              <Activity className="w-3 h-3" /> Live dispatch feed
+            </div>
+          </div>
+
+          <div className="p-4 rounded-lg bg-[#12161D] border border-[#262E38] shadow-sm">
+            <div className="text-[10px] font-mono font-bold text-[#FF4E14] uppercase tracking-wider">
+              In Progress on Lift
+            </div>
+            <div className="text-2xl md:text-3xl font-black font-display text-[#FF4E14] mt-1 flex items-baseline gap-2">
+              {techInProgressJobs.length}
+              <span className="text-xs font-mono text-[#7A2C10] font-normal">active</span>
+            </div>
+            <div className="text-[11px] font-mono text-[#FF4E14] mt-2 flex items-center gap-1">
+              <Flame className="w-3 h-3" /> Active wrench time
+            </div>
+          </div>
+
+          <div className="p-4 rounded-lg bg-[#12161D] border border-[#262E38] shadow-sm">
+            <div className="text-[10px] font-mono font-bold text-[#FFC53D] uppercase tracking-wider">
+              Waiting for Parts
+            </div>
+            <div className="text-2xl md:text-3xl font-black font-display text-[#FFC53D] mt-1 flex items-baseline gap-2">
+              {techWaitingParts.length}
+              <span className="text-xs font-mono text-[#5C6773] font-normal">on hold</span>
+            </div>
+            <div className="text-[11px] font-mono text-[#FFC53D] mt-2 flex items-center gap-1">
+              <Boxes className="w-3 h-3" /> Parts requested
+            </div>
+          </div>
+
+          <div className="p-4 rounded-lg bg-[#12161D] border border-[#262E38] shadow-sm">
+            <div className="text-[10px] font-mono font-bold text-[#35D07F] uppercase tracking-wider">
+              Completed Today
+            </div>
+            <div className="text-2xl md:text-3xl font-black font-display text-[#35D07F] mt-1 flex items-baseline gap-2">
+              {tech.completedToday || techCompleted.length}
+              <span className="text-xs font-mono text-[#5C6773] font-normal">passed QC</span>
+            </div>
+            <div className="text-[11px] font-mono text-[#35D07F] mt-2 flex items-center gap-1">
+              <CheckCircle2 className="w-3 h-3" /> Daily target on track
+            </div>
+          </div>
+        </div>
+
+        {/* Active Jobs in Mechanic's Bay */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="lg:col-span-2 space-y-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Wrench className="w-5 h-5 text-[#00E6C3]" />
+                <h2 className="text-base font-bold font-display uppercase tracking-wider text-[#F3F5F7]">
+                  My Active Repair Queue ({techActiveJobs.length})
+                </h2>
+              </div>
+              <button
+                onClick={() => setCurrentScreen('kanban')}
+                className="text-xs font-mono font-bold text-[#00E6C3] hover:underline"
+              >
+                OPEN BOARD VIEW →
+              </button>
+            </div>
+
+            {techActiveJobs.length > 0 ? (
+              <div className="space-y-3">
+                {techActiveJobs.map((job) => {
+                  const vehicle = vehicles.find((v) => v.id === job.vehicleId);
+                  const customer = customers.find((c) => c.id === job.customerId);
+                  const entered = new Date(job.stageEnteredAt).getTime();
+                  const elapsedHours = Math.max(0, (now - entered) / (1000 * 60 * 60));
+                  const slaTarget = job.slaHours || 8;
+                  const remainingHours = Math.max(0, slaTarget - elapsedHours);
+                  const percentage = Math.min(100, Math.round((elapsedHours / slaTarget) * 100));
+
+                  const isBreached = elapsedHours > slaTarget;
+                  const isWarning = percentage >= 75 && !isBreached;
+
+                  let readout = `${Math.round(remainingHours)}h`;
+                  let gaugeStatus: 'coolant' | 'volt' | 'danger' | 'heat' | 'success' = 'coolant';
+                  if (isBreached) {
+                    readout = 'SLA!';
+                    gaugeStatus = 'danger';
+                  } else if (isWarning) {
+                    readout = `${remainingHours.toFixed(1)}h`;
+                    gaugeStatus = 'volt';
+                  }
+
+                  const stageStyles = {
+                    Received: 'bg-[#1A2029] text-[#9BA7B4] border-[#262E38]',
+                    Quoting: 'bg-[#38BDF8]/20 text-[#38BDF8] border-[#38BDF8]/40',
+                    'In Progress': 'bg-[#FF4E14]/20 text-[#FF4E14] border-[#FF4E14]/40',
+                    'Waiting for Parts': 'bg-[#FFC53D]/20 text-[#FFC53D] border-[#FFC53D]/40',
+                    Completed: 'bg-[#35D07F]/20 text-[#35D07F] border-[#35D07F]/40',
+                    Closed: 'bg-slate-800 text-slate-400 border-slate-700',
+                  };
+
+                  return (
+                    <div
+                      key={job.id}
+                      id={`tech-job-card-${job.id}`}
+                      className="p-4 rounded-lg bg-[#12161D] border border-[#262E38] hover:border-[#00E6C3]/50 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                    >
+                      <div className="space-y-1.5 flex-1">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="font-mono font-bold text-xs bg-[#0A0D12] text-[#00E6C3] px-2 py-0.5 rounded border border-[#262E38]">
+                            {vehicle?.plate || 'PLATE-N/A'}
+                          </span>
+                          <span className={`text-[10px] font-mono px-2 py-0.5 rounded border font-bold uppercase ${stageStyles[job.stage] || stageStyles.Received}`}>
+                            {job.stage}
+                          </span>
+                          <span className="text-[10px] font-mono text-[#5C6773]">
+                            Job #{job.id.replace('job_', '')}
+                          </span>
+                        </div>
+
+                        <div className="text-sm font-bold text-[#F3F5F7] font-display uppercase tracking-wide">
+                          {vehicle?.year} {vehicle?.make} {vehicle?.model}
+                        </div>
+
+                        <p className="text-xs text-[#9BA7B4] bg-[#0A0D12] p-2 rounded border border-[#262E38] line-clamp-2">
+                          <span className="text-[#5C6773] font-mono font-bold">Issue:</span> {job.reportedIssue}
+                        </p>
+
+                        <div className="text-[11px] font-mono text-[#5C6773] flex items-center gap-3 pt-1">
+                          <span>Parts: {job.lineItems?.parts?.length || 0}</span>
+                          <span>•</span>
+                          <span>Labor Tasks: {job.lineItems?.labor?.length || 0}</span>
+                        </div>
+                      </div>
+
+                      <div className="flex sm:flex-col items-center sm:items-end justify-between sm:justify-center gap-3 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-[#262E38]">
+                        <div className="flex items-center gap-2">
+                          <GaugeDial
+                            value={percentage}
+                            max={100}
+                            size={44}
+                            strokeWidth={4}
+                            status={gaugeStatus}
+                            centerText={readout}
+                          />
+                          <div className="text-left sm:text-right">
+                            <span className="text-[10px] font-mono block text-[#5C6773] uppercase">SLA Window</span>
+                            <span className={`text-xs font-mono font-bold ${
+                              isBreached ? 'text-[#FF3B4E]' : isWarning ? 'text-[#FFC53D]' : 'text-[#00E6C3]'
+                            }`}>
+                              {readout} left
+                            </span>
+                          </div>
+                        </div>
+
+                        <button
+                          onClick={() => openJobDetail(job.id)}
+                          className="px-3 py-1.5 rounded bg-[#1A2029] hover:bg-[#20272F] text-[#00E6C3] hover:text-white border border-[#262E38] hover:border-[#00E6C3]/50 text-xs font-mono font-bold transition-all flex items-center gap-1.5"
+                        >
+                          <span>Open Job & Labor</span>
+                          <ExternalLink className="w-3 h-3" />
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="p-8 rounded-lg bg-[#12161D] border border-[#262E38] text-center space-y-2">
+                <CheckCircle2 className="w-8 h-8 text-[#35D07F] mx-auto" />
+                <div className="text-sm font-bold text-[#F3F5F7] font-display uppercase tracking-wide">
+                  Bay Queue Clear
+                </div>
+                <p className="text-xs font-mono text-[#9BA7B4] max-w-sm mx-auto">
+                  No active repair orders currently assigned to your mechanic profile ({tech.name}). Contact your Service Advisor to assign incoming vehicles.
+                </p>
+              </div>
+            )}
+          </div>
+
+          {/* Right Column: Quick Parts Search + Mechanic Specs */}
+          <div className="space-y-6">
+            {/* Quick Parts Availability Lookup (Simplified, No Prices) */}
+            <div className="p-5 rounded-lg bg-[#12161D] border border-[#262E38] space-y-3">
+              <div className="flex items-center justify-between border-b border-[#262E38] pb-2">
+                <div className="flex items-center gap-2">
+                  <Boxes className="w-4 h-4 text-[#FFC53D]" />
+                  <h3 className="text-sm font-bold font-display uppercase tracking-wider text-[#F3F5F7]">
+                    Quick Parts Stock Check
+                  </h3>
+                </div>
+                <span className="text-[10px] font-mono text-[#5C6773]">Bin Locations</span>
+              </div>
+
+              <p className="text-[11px] text-[#9BA7B4] leading-relaxed">
+                Check warehouse inventory and bin rack location before leaving your lift bay:
+              </p>
+
+              <div className="relative">
+                <input
+                  type="text"
+                  placeholder="Search part name, SKU, or category..."
+                  value={techPartSearch}
+                  onChange={(e) => setTechPartSearch(e.target.value)}
+                  className="w-full bg-[#0A0D12] border border-[#262E38] rounded-lg px-3 py-2 text-xs font-mono text-[#F3F5F7] placeholder-[#5C6773] focus:outline-none focus:border-[#00E6C3]"
+                />
+              </div>
+
+              {techPartSearch.trim() ? (
+                <div className="space-y-2 max-h-56 overflow-y-auto custom-scrollbar">
+                  {filteredTechParts.length > 0 ? (
+                    filteredTechParts.map((p) => (
+                      <div
+                        key={p.id}
+                        className="p-2.5 rounded bg-[#0A0D12] border border-[#262E38] flex items-center justify-between gap-2 text-xs"
+                      >
+                        <div>
+                          <div className="font-bold text-[#F3F5F7] line-clamp-1">{p.name}</div>
+                          <div className="text-[10px] font-mono text-[#9BA7B4]">
+                            SKU: {p.partNumber} • Bin: <span className="text-[#00E6C3] font-bold">{p.binLocation}</span>
+                          </div>
+                        </div>
+                        <span
+                          className={`text-[10px] font-mono px-2 py-0.5 rounded font-bold shrink-0 ${
+                            p.status === 'In Stock'
+                              ? 'bg-[#35D07F]/20 text-[#35D07F]'
+                              : p.status === 'Low Stock'
+                              ? 'bg-[#FFC53D]/20 text-[#FFC53D]'
+                              : 'bg-[#FF3B4E]/20 text-[#FF3B4E]'
+                          }`}
+                        >
+                          {p.quantity} In Stock
+                        </span>
+                      </div>
+                    ))
+                  ) : (
+                    <div className="p-3 text-center text-xs font-mono text-[#5C6773]">
+                      No matching parts found in catalog.
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="p-3 bg-[#0A0D12] rounded border border-[#262E38] text-[11px] font-mono text-[#5C6773] text-center">
+                  Type in search bar to lookup shelf bin location & stock.
+                </div>
+              )}
+            </div>
+
+            {/* My Certifications & Skills */}
+            <div className="p-5 rounded-lg bg-[#12161D] border border-[#262E38] space-y-3">
+              <div className="flex items-center gap-2 border-b border-[#262E38] pb-2">
+                <Cpu className="w-4 h-4 text-[#00E6C3]" />
+                <h3 className="text-sm font-bold font-display uppercase tracking-wider text-[#F3F5F7]">
+                  Certified Specialties
+                </h3>
+              </div>
+
+              <div className="flex flex-wrap gap-1.5">
+                {tech.specialties?.map((spec) => (
+                  <span
+                    key={spec}
+                    className="text-[11px] font-mono px-2.5 py-1 rounded bg-[#1A2029] border border-[#262E38] text-[#F3F5F7]"
+                  >
+                    ⚙️ {spec}
+                  </span>
+                ))}
+              </div>
+
+              <div className="pt-2 border-t border-[#262E38] space-y-1.5 text-xs font-mono text-[#9BA7B4]">
+                <div className="flex justify-between">
+                  <span className="text-[#5C6773]">Direct Phone:</span>
+                  <span className="text-[#F3F5F7]">{tech.phone}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-[#5C6773]">Internal Mail:</span>
+                  <span className="text-[#F3F5F7]">{tech.email}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // ----------------------------------------------------
+  // SERVICE ADVISOR & GARAGE OWNER SHOP DASHBOARD
+  // ----------------------------------------------------
 
   // Revenue calculations
   const calculateJobTotal = (job: typeof repairOrders[0]) => {
@@ -209,14 +595,15 @@ export const DashboardScreen: React.FC = () => {
         {/* Card 1: Today's Revenue */}
         <div
           id="kpi-today-revenue"
-          className="p-5 rounded-lg bg-[#12161D] border border-[#262E38] hover:border-[#3A4552] transition-all shadow-sm relative group overflow-hidden"
+          onClick={() => setCurrentScreen('billing')}
+          className="p-5 rounded-lg bg-[#12161D] border border-[#262E38] hover:border-[#35D07F]/60 cursor-pointer transition-all shadow-sm relative group overflow-hidden"
         >
           <div className="absolute top-0 left-0 right-0 h-1 bg-[#35D07F] opacity-70 group-hover:opacity-100 transition-opacity" />
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-mono font-bold text-[#9BA7B4] tracking-wider uppercase">
               Today's Invoiced
             </span>
-            <div className="p-2 rounded-md bg-[#35D07F]/10 text-[#35D07F] border border-[#35D07F]/20">
+            <div className="p-2 rounded-md bg-[#35D07F]/10 text-[#35D07F] border border-[#35D07F]/20 group-hover:bg-[#35D07F] group-hover:text-black transition-colors">
               <DollarSign className="w-4 h-4" />
             </div>
           </div>
@@ -224,9 +611,9 @@ export const DashboardScreen: React.FC = () => {
             <div className="text-3xl font-bold text-[#F3F5F7] tracking-tight font-display">
               ฿{todayRevenue.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
             </div>
-            <div className="flex items-center gap-1.5 mt-2 text-xs font-mono font-bold text-[#35D07F]">
+            <div className="flex items-center gap-1.5 mt-2 text-xs font-mono font-bold text-[#35D07F] group-hover:translate-x-0.5 transition-transform">
               <TrendingUp className="w-3.5 h-3.5" />
-              <span>+18.4% VS YESTERDAY</span>
+              <span>BILLING CENTER →</span>
             </div>
           </div>
         </div>
@@ -234,14 +621,15 @@ export const DashboardScreen: React.FC = () => {
         {/* Card 2: Monthly Invoiced */}
         <div
           id="kpi-month-revenue"
-          className="p-5 rounded-lg bg-[#12161D] border border-[#262E38] hover:border-[#3A4552] transition-all shadow-sm relative group overflow-hidden"
+          onClick={() => setCurrentScreen(currentRole === 'Garage Owner' ? 'reports' : 'billing')}
+          className="p-5 rounded-lg bg-[#12161D] border border-[#262E38] hover:border-[#00E6C3]/60 cursor-pointer transition-all shadow-sm relative group overflow-hidden"
         >
           <div className="absolute top-0 left-0 right-0 h-1 bg-[#00E6C3] opacity-70 group-hover:opacity-100 transition-opacity" />
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-mono font-bold text-[#9BA7B4] tracking-wider uppercase">
               August Revenue MTD
             </span>
-            <div className="p-2 rounded-md bg-[#0C4A42] text-[#00E6C3] border border-[#00E6C3]/30">
+            <div className="p-2 rounded-md bg-[#0C4A42] text-[#00E6C3] border border-[#00E6C3]/30 group-hover:bg-[#00E6C3] group-hover:text-black transition-colors">
               <TrendingUp className="w-4 h-4" />
             </div>
           </div>
@@ -249,9 +637,9 @@ export const DashboardScreen: React.FC = () => {
             <div className="text-3xl font-bold text-[#F3F5F7] tracking-tight font-display">
               ฿{totalMonthlyRevenue.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
             </div>
-            <div className="flex items-center gap-1.5 mt-2 text-xs font-mono font-bold text-[#00E6C3]">
+            <div className="flex items-center gap-1.5 mt-2 text-xs font-mono font-bold text-[#00E6C3] group-hover:translate-x-0.5 transition-transform">
               <ArrowUpRight className="w-3.5 h-3.5" />
-              <span>ON TARGET FOR RECORD</span>
+              <span>{currentRole === 'Garage Owner' ? 'VIEW FINANCIAL REPORTS →' : 'VIEW INVOICES →'}</span>
             </div>
           </div>
         </div>

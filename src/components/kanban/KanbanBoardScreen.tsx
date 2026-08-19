@@ -24,7 +24,11 @@ export const KanbanBoardScreen: React.FC = () => {
     technicians,
     moveJobStage,
     currentRole,
+    activeTechId,
+    setActiveTechId,
+    activeTechnician,
     openNewIntakeModal,
+    addToast,
     t,
   } = useShop();
 
@@ -92,11 +96,13 @@ export const KanbanBoardScreen: React.FC = () => {
     },
   ];
 
-  // Filter jobs based on search & tech
+  // Filter jobs based on search & role/tech
+  const effectiveTechFilter = currentRole === 'Technician' ? activeTechId : selectedTechFilter;
+
   const filteredJobs = repairOrders.filter((job) => {
     // Tech filter
-    if (selectedTechFilter !== 'All') {
-      if (job.assignedTechId !== selectedTechFilter) return false;
+    if (effectiveTechFilter !== 'All') {
+      if (job.assignedTechId !== effectiveTechFilter) return false;
     }
     // Search filter
     if (searchFilter.trim()) {
@@ -133,6 +139,11 @@ export const KanbanBoardScreen: React.FC = () => {
 
     if (!jobId) return;
 
+    if (targetStage === 'Closed' && currentRole === 'Technician') {
+      addToast('Technician action restricted: Ask your Service Advisor to close this job and finalize billing.', 'warning');
+      return;
+    }
+
     const currentJob = repairOrders.find((j) => j.id === jobId);
     if (currentJob && currentJob.stage !== targetStage) {
       if (targetStage === 'Closed') {
@@ -143,8 +154,36 @@ export const KanbanBoardScreen: React.FC = () => {
     }
   };
 
+  const activeTech = activeTechnician || technicians.find((t) => t.id === activeTechId);
+
   return (
     <div id="kanban-board-screen" className="space-y-4 pb-6 flex flex-col h-[calc(100vh-6.5rem)] animate-in fade-in duration-300">
+      {/* Role-specific Notice Banner for Technician */}
+      {currentRole === 'Technician' && (
+        <div className="p-3 rounded-lg bg-[#0C4A42]/50 border border-[#00E6C3]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs font-mono text-[#00E6C3] shrink-0 shadow-md">
+          <div className="flex items-center gap-2">
+            <span className="w-2.5 h-2.5 rounded-full bg-[#00E6C3] animate-pulse" />
+            <span>
+              <strong>BAY MODE ACTIVE:</strong> Showing only jobs assigned to <strong>{activeTech?.name}</strong> ({activeTech?.role}).
+            </span>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="text-[10px] text-[#9BA7B4]">Simulate Another Mechanic:</span>
+            <select
+              value={activeTechId}
+              onChange={(e) => setActiveTechId(e.target.value)}
+              className="bg-[#12161D] border border-[#00E6C3]/40 text-[#00E6C3] font-bold text-xs rounded px-2 py-1 focus:outline-none"
+            >
+              {technicians.map((tItem) => (
+                <option key={tItem.id} value={tItem.id} className="bg-[#12161D] text-white">
+                  {tItem.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+      )}
+
       {/* Top Header & Filter Bar */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 shrink-0 border-b border-[#262E38] pb-4">
         <div>
@@ -155,7 +194,7 @@ export const KanbanBoardScreen: React.FC = () => {
           <h1 className="text-2xl sm:text-3xl font-extrabold text-[#F3F5F7] tracking-tight font-display uppercase flex items-center gap-3">
             Repair Orders <span className="text-[#FF4E14]">Pipeline</span>
             <span className="text-xs font-mono font-bold px-2.5 py-0.5 rounded bg-[#1A2029] text-[#00E6C3] border border-[#00E6C3]/30">
-              {repairOrders.length} ORDERS TOTAL
+              {filteredJobs.length} {currentRole === 'Technician' ? 'ASSIGNED JOBS' : 'ORDERS TOTAL'}
             </span>
           </h1>
           <p className="text-xs text-[#9BA7B4] font-mono mt-0.5">
@@ -178,35 +217,36 @@ export const KanbanBoardScreen: React.FC = () => {
             />
           </div>
 
-          {/* Technician selector filter */}
-          <div className="flex items-center gap-1.5 bg-[#12161D] border border-[#262E38] rounded-lg px-2.5 py-1.5 text-xs text-[#9BA7B4]">
-            <User className="w-3.5 h-3.5 text-[#00E6C3]" />
-            <select
-              id="kanban-tech-filter-select"
-              value={selectedTechFilter}
-              onChange={(e) => setSelectedTechFilter(e.target.value)}
-              className="bg-transparent text-[#F3F5F7] text-xs font-mono font-medium focus:outline-none cursor-pointer"
-            >
-              <option value="All" className="bg-[#12161D] text-[#F3F5F7]">
-                All Technicians
-              </option>
-              {technicians.map((t) => (
-                <option key={t.id} value={t.id} className="bg-[#12161D] text-[#F3F5F7]">
-                  {t.name}
-                </option>
-              ))}
-            </select>
-          </div>
+          {/* Technician Filter (Only for Advisor / Owner) */}
+          {currentRole !== 'Technician' && (
+            <div className="relative">
+              <select
+                id="kanban-tech-filter-select"
+                value={selectedTechFilter}
+                onChange={(e) => setSelectedTechFilter(e.target.value)}
+                className="bg-[#12161D] border border-[#262E38] text-[#F3F5F7] text-xs font-mono rounded-lg px-3 py-2 focus:outline-none focus:border-[#00E6C3] cursor-pointer"
+              >
+                <option value="All">All Technicians</option>
+                {technicians.map((tech) => (
+                  <option key={tech.id} value={tech.id}>
+                    {tech.name} ({tech.role?.split(' ')[0]})
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
 
-          {/* New Intake CTA */}
-          <button
-            id="kanban-new-intake-btn"
-            onClick={openNewIntakeModal}
-            className="flex items-center gap-2 bg-[#FF4E14] hover:bg-[#ff6533] text-white text-xs font-display font-bold uppercase tracking-wider px-4 py-2 rounded-lg shadow-lg shadow-[#FF4E14]/30 border border-[#FF4E14] hover:shadow-[#FF4E14]/50 transition-all active:scale-95 cursor-pointer"
-          >
-            <Flame className="w-4 h-4 fill-white text-white" />
-            <span>+ NEW INTAKE</span>
-          </button>
+          {/* New Intake CTA (Disabled / Hidden for Technician) */}
+          {currentRole !== 'Technician' && (
+            <button
+              id="kanban-new-intake-btn"
+              onClick={openNewIntakeModal}
+              className="flex items-center gap-2 bg-[#FF4E14] hover:bg-[#ff6533] text-white text-xs font-display font-bold uppercase tracking-wider px-3.5 py-2 rounded-lg shadow-md shadow-[#FF4E14]/25 transition-all"
+            >
+              <Flame className="w-4 h-4" />
+              <span>+ NEW INTAKE</span>
+            </button>
+          )}
         </div>
       </div>
 

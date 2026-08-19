@@ -35,6 +35,10 @@ export const TopBar: React.FC<TopBarProps> = ({
   const {
     currentRole,
     setCurrentRole,
+    activeTechId,
+    setActiveTechId,
+    activeTechnician,
+    technicians,
     theme,
     setTheme,
     toggleTheme,
@@ -56,12 +60,14 @@ export const TopBar: React.FC<TopBarProps> = ({
   const [isSearchDropdownOpen, setIsSearchDropdownOpen] = useState(false);
   const [isNotifOpen, setIsNotifOpen] = useState(false);
   const [isRoleDropdownOpen, setIsRoleDropdownOpen] = useState(false);
+  const [isTechDropdownOpen, setIsTechDropdownOpen] = useState(false);
   const [isThemeDropdownOpen, setIsThemeDropdownOpen] = useState(false);
   const [isLangDropdownOpen, setIsLangDropdownOpen] = useState(false);
 
   const searchContainerRef = useRef<HTMLDivElement>(null);
   const notifContainerRef = useRef<HTMLDivElement>(null);
   const roleContainerRef = useRef<HTMLDivElement>(null);
+  const techContainerRef = useRef<HTMLDivElement>(null);
   const themeContainerRef = useRef<HTMLDivElement>(null);
   const langContainerRef = useRef<HTMLDivElement>(null);
 
@@ -85,6 +91,12 @@ export const TopBar: React.FC<TopBarProps> = ({
         !roleContainerRef.current.contains(e.target as Node)
       ) {
         setIsRoleDropdownOpen(false);
+      }
+      if (
+        techContainerRef.current &&
+        !techContainerRef.current.contains(e.target as Node)
+      ) {
+        setIsTechDropdownOpen(false);
       }
       if (
         themeContainerRef.current &&
@@ -409,7 +421,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           {isRoleDropdownOpen && (
             <div
               id="role-dropdown-menu"
-              className="absolute right-0 mt-2 w-52 bg-[#12161D] border border-[#262E38] rounded-lg shadow-2xl p-1.5 z-50 space-y-1"
+              className="absolute right-0 mt-2 w-56 bg-[#12161D] border border-[#262E38] rounded-lg shadow-2xl p-1.5 z-50 space-y-1"
             >
               <div className="px-3 py-1.5 text-[10px] font-mono font-bold text-[#9BA7B4] uppercase tracking-wider border-b border-[#262E38]">
                 {t.switchRole}
@@ -438,6 +450,83 @@ export const TopBar: React.FC<TopBarProps> = ({
             </div>
           )}
         </div>
+
+        {/* Technician Simulation Selector (Only visible when simulating Technician role) */}
+        {currentRole === 'Technician' && (
+          <div ref={techContainerRef} className="relative">
+            <button
+              id="tech-simulation-switcher-btn"
+              onClick={() => setIsTechDropdownOpen(!isTechDropdownOpen)}
+              className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-[#00E6C3]/40 bg-[#0C4A42]/50 text-[#00E6C3] text-xs font-mono font-bold hover:border-[#00E6C3] transition-all shadow-[0_0_10px_rgba(0,230,195,0.15)]"
+              title="Change simulated technician"
+            >
+              {activeTechnician?.avatarUrl ? (
+                <img
+                  src={activeTechnician.avatarUrl}
+                  alt={activeTechnician.name}
+                  referrerPolicy="no-referrer"
+                  className="w-5 h-5 rounded-full object-cover border border-[#00E6C3]/60 shrink-0"
+                />
+              ) : (
+                <div className="w-5 h-5 rounded-full bg-[#00E6C3]/20 text-[#00E6C3] flex items-center justify-center text-[10px] font-bold shrink-0">
+                  {activeTechnician?.name?.charAt(0) || 'T'}
+                </div>
+              )}
+              <span className="hidden md:inline text-[11px] text-[#9BA7B4]">Bay:</span>
+              <span className="truncate max-w-[100px] text-[11px] text-white">
+                {activeTechnician?.name?.split(' ')[0] || 'Technician'}
+              </span>
+              <ChevronDown className="w-3.5 h-3.5 text-[#00E6C3]" />
+            </button>
+
+            {isTechDropdownOpen && (
+              <div
+                id="tech-simulation-dropdown-menu"
+                className="absolute right-0 mt-2 w-64 bg-[#12161D] border border-[#262E38] rounded-lg shadow-2xl p-1.5 z-50 space-y-1"
+              >
+                <div className="px-3 py-1.5 text-[10px] font-mono font-bold text-[#00E6C3] uppercase tracking-wider border-b border-[#262E38] flex items-center justify-between">
+                  <span>Simulate Mechanic Bay</span>
+                  <span className="text-[9px] text-[#9BA7B4]">Switch Tech</span>
+                </div>
+                {technicians.map((tc) => (
+                  <button
+                    key={tc.id}
+                    id={`select-sim-tech-${tc.id}`}
+                    onClick={() => {
+                      setActiveTechId(tc.id);
+                      setIsTechDropdownOpen(false);
+                    }}
+                    className={`w-full flex items-center justify-between px-2.5 py-2 rounded-md text-xs transition-colors text-left ${
+                      activeTechId === tc.id
+                        ? 'bg-[#0C4A42]/60 text-white font-bold border border-[#00E6C3]/40'
+                        : 'text-[#9BA7B4] hover:text-[#F3F5F7] hover:bg-[#1A2029]'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5 truncate">
+                      {tc.avatarUrl ? (
+                        <img
+                          src={tc.avatarUrl}
+                          alt={tc.name}
+                          referrerPolicy="no-referrer"
+                          className="w-6 h-6 rounded-full object-cover border border-[#262E38] shrink-0"
+                        />
+                      ) : (
+                        <div className="w-6 h-6 rounded-full bg-[#1A2029] text-slate-300 flex items-center justify-center text-[10px] font-bold shrink-0">
+                          {tc.name.charAt(0)}
+                        </div>
+                      )}
+                      <div className="truncate">
+                        <div className="font-semibold truncate text-[#F3F5F7] text-[12px]">{tc.name}</div>
+                        <div className="text-[10px] font-mono text-[#5C6773]">{tc.role}</div>
+                      </div>
+                    </div>
+                    {activeTechId === tc.id && <Check className="w-4 h-4 text-[#00E6C3] shrink-0" />}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
 
         {/* Notifications Bell */}
         <div ref={notifContainerRef} className="relative">
@@ -520,15 +609,27 @@ export const TopBar: React.FC<TopBarProps> = ({
           )}
         </div>
 
-        {/* Quick New Intake Button: Heat Action Button */}
-        <button
-          id="topbar-new-intake-btn"
-          onClick={openNewIntakeModal}
-          className="flex items-center gap-2 bg-[#FF4E14] hover:bg-[#ff6533] text-white text-xs md:text-sm font-display font-bold tracking-wider uppercase px-4 py-2 rounded-lg shadow-lg shadow-[#FF4E14]/30 border border-[#FF4E14] hover:shadow-[#FF4E14]/50 transition-all active:scale-95"
-        >
-          <Flame className="w-4 h-4" />
-          <span className="hidden sm:inline">{t.newIntake || 'NEW INTAKE'}</span>
-        </button>
+        {/* Quick New Intake Button: Heat Action Button (Disabled for Technician) */}
+        {currentRole === 'Technician' ? (
+          <button
+            id="topbar-new-intake-disabled"
+            disabled
+            className="flex items-center gap-2 bg-[#1A2029] text-[#5C6773] text-xs md:text-sm font-display font-bold tracking-wider uppercase px-4 py-2 rounded-lg border border-[#262E38] cursor-not-allowed opacity-60"
+            title="Service Advisor / Manager role required to create new repair orders"
+          >
+            <Flame className="w-4 h-4 text-[#5C6773]" />
+            <span className="hidden sm:inline">INTAKE (ADVISOR ONLY)</span>
+          </button>
+        ) : (
+          <button
+            id="topbar-new-intake-btn"
+            onClick={openNewIntakeModal}
+            className="flex items-center gap-2 bg-[#FF4E14] hover:bg-[#ff6533] text-white text-xs md:text-sm font-display font-bold tracking-wider uppercase px-4 py-2 rounded-lg shadow-lg shadow-[#FF4E14]/30 border border-[#FF4E14] hover:shadow-[#FF4E14]/50 transition-all active:scale-95"
+          >
+            <Flame className="w-4 h-4" />
+            <span className="hidden sm:inline">{t.newIntake || 'NEW INTAKE'}</span>
+          </button>
+        )}
       </div>
     </header>
   );
