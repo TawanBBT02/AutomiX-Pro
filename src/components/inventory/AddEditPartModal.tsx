@@ -66,31 +66,31 @@ export const AddEditPartModal: React.FC<AddEditPartModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0A0D12]/80 backdrop-blur-sm animate-in fade-in duration-200">
       <div
         id="add-edit-part-modal"
-        className="w-full max-w-lg bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+        className="w-full max-w-lg bg-[#12161D] border border-[#262E38] rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
       >
-        <div className="p-5 border-b border-slate-800 flex items-center justify-between">
+        <div className="p-5 border-b border-[#262E38] flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-blue-500/20 text-blue-400 border border-blue-500/30 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-[#00E6C3]/20 text-[#00E6C3] border border-[#00E6C3]/30 flex items-center justify-center">
               <Boxes className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-slate-100">
+              <h2 className="text-base font-bold text-[#F3F5F7]">
                 {partToEdit ? 'Edit Part Details' : 'Register New Inventory Part'}
               </h2>
-              <p className="text-xs text-slate-400">Stock catalog & pricing specs</p>
+              <p className="text-xs text-[#9BA7B4]">Stock catalog & pricing specs</p>
             </div>
           </div>
-          <button onClick={onClose} className="p-1.5 text-slate-400 hover:text-slate-200 rounded-lg">
+          <button onClick={onClose} className="p-1.5 text-[#9BA7B4] hover:text-[#F3F5F7] rounded-lg">
             <X className="w-5 h-5" />
           </button>
         </div>
 
         <form onSubmit={handleSubmit} className="p-6 overflow-y-auto custom-scrollbar space-y-4">
           <div>
-            <label className="text-xs font-semibold text-slate-300 block mb-1">Part Name *</label>
+            <label className="text-xs font-semibold text-[#9BA7B4] block mb-1">Part Name *</label>
             <input
               id="part-name-input"
               type="text"
@@ -98,29 +98,29 @@ export const AddEditPartModal: React.FC<AddEditPartModalProps> = ({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Brake Pad Set (Rear)"
-              className="w-full bg-slate-800 border border-slate-700 text-slate-100 text-sm rounded-xl p-2.5"
+              className="w-full bg-[#0A0D12] border border-[#262E38] text-[#F3F5F7] text-sm rounded-xl p-2.5"
             />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="text-xs font-semibold text-slate-300 block mb-1">SKU / Part Number</label>
+              <label className="text-xs font-semibold text-[#9BA7B4] block mb-1">SKU / Part Number</label>
               <input
                 id="part-number-input"
                 type="text"
                 value={partNumber}
                 onChange={(e) => setPartNumber(e.target.value)}
                 placeholder="e.g. BP-TY-099"
-                className="w-full bg-slate-800 border border-slate-700 text-slate-100 text-xs font-mono rounded-xl p-2.5"
+                className="w-full bg-[#0A0D12] border border-[#262E38] text-[#F3F5F7] text-xs font-mono rounded-xl p-2.5"
               />
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-slate-300 block mb-1">Category</label>
+              <label className="text-xs font-semibold text-[#9BA7B4] block mb-1">Category</label>
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value as any)}
-                className="w-full bg-slate-800 border border-slate-700 text-slate-100 text-xs rounded-xl p-2.5"
+                className="w-full bg-[#0A0D12] border border-[#262E38] text-[#F3F5F7] text-xs rounded-xl p-2.5"
               >
                 {['Brakes', 'Engine', 'Electrical', 'Suspension', 'Filters', 'Fluids', 'Tires', 'AC/Cooling', 'General'].map((c) => (
                   <option key={c} value={c}>{c}</option>
@@ -131,97 +131,97 @@ export const AddEditPartModal: React.FC<AddEditPartModalProps> = ({
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-xs font-semibold text-slate-300 block mb-1">Cost Price (฿)</label>
+              <label className="text-xs font-semibold text-[#9BA7B4] block mb-1">Cost Price (฿)</label>
               <input
                 type="number"
                 required
                 value={cost}
                 onChange={(e) => setCost(Number(e.target.value))}
-                className="w-full bg-slate-800 border border-slate-700 text-slate-100 text-xs font-mono rounded-xl p-2.5"
+                className="w-full bg-[#0A0D12] border border-[#262E38] text-[#F3F5F7] text-xs font-mono rounded-xl p-2.5"
               />
             </div>
             <div>
-              <label className="text-xs font-semibold text-slate-300 block mb-1">Retail Selling Price (฿)</label>
+              <label className="text-xs font-semibold text-[#9BA7B4] block mb-1">Retail Selling Price (฿)</label>
               <input
                 type="number"
                 required
                 value={retail}
                 onChange={(e) => setRetail(Number(e.target.value))}
-                className="w-full bg-slate-800 border border-slate-700 text-slate-100 text-xs font-mono rounded-xl p-2.5"
+                className="w-full bg-[#0A0D12] border border-[#262E38] text-[#F3F5F7] text-xs font-mono rounded-xl p-2.5"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-3 gap-3">
             <div>
-              <label className="text-xs font-semibold text-slate-300 block mb-1">Initial Qty</label>
+              <label className="text-xs font-semibold text-[#9BA7B4] block mb-1">Initial Qty</label>
               <input
                 type="number"
                 required
                 value={quantity}
                 onChange={(e) => setQuantity(Number(e.target.value))}
-                className="w-full bg-slate-800 border border-slate-700 text-slate-100 text-xs font-mono rounded-xl p-2.5"
+                className="w-full bg-[#0A0D12] border border-[#262E38] text-[#F3F5F7] text-xs font-mono rounded-xl p-2.5"
               />
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-slate-300 block mb-1">Reorder Level</label>
+              <label className="text-xs font-semibold text-[#9BA7B4] block mb-1">Reorder Level</label>
               <input
                 type="number"
                 required
                 value={reorderThreshold}
                 onChange={(e) => setReorderThreshold(Number(e.target.value))}
-                className="w-full bg-slate-800 border border-slate-700 text-slate-100 text-xs font-mono rounded-xl p-2.5"
+                className="w-full bg-[#0A0D12] border border-[#262E38] text-[#F3F5F7] text-xs font-mono rounded-xl p-2.5"
               />
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-slate-300 block mb-1">Bin Location</label>
+              <label className="text-xs font-semibold text-[#9BA7B4] block mb-1">Bin Location</label>
               <input
                 type="text"
                 required
                 value={binLocation}
                 onChange={(e) => setBinLocation(e.target.value)}
                 placeholder="A1-01"
-                className="w-full bg-slate-800 border border-slate-700 text-slate-100 text-xs font-mono rounded-xl p-2.5"
+                className="w-full bg-[#0A0D12] border border-[#262E38] text-[#F3F5F7] text-xs font-mono rounded-xl p-2.5"
               />
             </div>
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-slate-300 block mb-1">Supplier</label>
+            <label className="text-xs font-semibold text-[#9BA7B4] block mb-1">Supplier</label>
             <input
               type="text"
               value={supplier}
               onChange={(e) => setSupplier(e.target.value)}
               placeholder="e.g. Denso, Brembo Asia, GS Battery"
-              className="w-full bg-slate-800 border border-slate-700 text-slate-100 text-xs rounded-xl p-2.5"
+              className="w-full bg-[#0A0D12] border border-[#262E38] text-[#F3F5F7] text-xs rounded-xl p-2.5"
             />
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-slate-300 block mb-1">Description & Compatibility</label>
+            <label className="text-xs font-semibold text-[#9BA7B4] block mb-1">Description & Compatibility</label>
             <textarea
               rows={2}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Part specs, material, vehicle fitment notes..."
-              className="w-full bg-slate-800 border border-slate-700 text-slate-100 text-xs rounded-xl p-2.5"
+              className="w-full bg-[#0A0D12] border border-[#262E38] text-[#F3F5F7] text-xs rounded-xl p-2.5"
             />
           </div>
 
-          <div className="pt-3 border-t border-slate-800 flex items-center justify-end gap-3">
+          <div className="pt-3 border-t border-[#262E38] flex items-center justify-end gap-3">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-xs font-semibold text-slate-400 hover:text-slate-200 bg-slate-800 rounded-xl"
+              className="px-4 py-2 text-xs font-semibold text-[#9BA7B4] hover:text-[#F3F5F7] bg-[#1A2029] rounded-xl"
             >
               Cancel
             </button>
             <button
               type="submit"
               id="submit-part-btn"
-              className="px-5 py-2 text-xs font-bold text-white bg-blue-600 hover:bg-blue-500 rounded-xl shadow-md shadow-blue-600/20 flex items-center gap-1.5"
+              className="px-5 py-2 text-xs font-bold text-white bg-[#FF4E14] hover:bg-[#ff6a3d] rounded-xl shadow-md shadow-[#FF4E14]/20 flex items-center gap-1.5"
             >
               <Check className="w-4 h-4" />
               <span>{partToEdit ? 'Save Changes' : 'Add to Inventory'}</span>

@@ -23,40 +23,40 @@ export const RestockModal: React.FC<RestockModalProps> = ({ part, onClose }) => 
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0A0D12]/80 backdrop-blur-sm animate-in fade-in duration-200">
       <div
         id="restock-modal"
-        className="w-full max-w-sm bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl overflow-hidden"
+        className="w-full max-w-sm bg-[#12161D] border border-[#262E38] rounded-2xl shadow-2xl overflow-hidden"
       >
-        <div className="p-5 border-b border-slate-800 flex items-center justify-between">
+        <div className="p-5 border-b border-[#262E38] flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-[#35D07F]/20 text-[#35D07F] border border-[#35D07F]/30 flex items-center justify-center shrink-0">
               <RotateCcw className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-slate-100">Restock Warehouse</h2>
-              <p className="text-xs text-slate-400 truncate max-w-[200px]">{part.name}</p>
+              <h2 className="text-base font-bold text-[#F3F5F7] font-display uppercase tracking-wide">Restock Warehouse</h2>
+              <p className="text-xs text-[#9BA7B4] truncate max-w-[200px]">{part.name}</p>
             </div>
           </div>
-          <button onClick={onClose} className="p-1.5 text-slate-400 hover:text-slate-200 rounded-lg">
+          <button onClick={onClose} className="p-1.5 text-[#9BA7B4] hover:text-[#F3F5F7] rounded-lg">
             <X className="w-5 h-5" />
           </button>
         </div>
 
         <form onSubmit={handleConfirm} className="p-6 space-y-4">
-          <div className="p-3 rounded-xl bg-slate-800/60 border border-slate-700/60 text-xs space-y-1">
+          <div className="p-3 rounded-xl bg-[#1A2029]/60 border border-[#262E38]/60 text-xs space-y-1">
             <div className="flex justify-between">
-              <span className="text-slate-400">Current Stock:</span>
-              <span className="font-mono font-bold text-slate-200">{part.quantity} units</span>
+              <span className="text-[#9BA7B4]">Current Stock:</span>
+              <span className="font-mono font-bold text-[#F3F5F7]">{part.quantity} units</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-400">Bin Location:</span>
-              <span className="font-mono text-slate-200">{part.binLocation}</span>
+              <span className="text-[#9BA7B4]">Bin Location:</span>
+              <span className="font-mono text-[#F3F5F7]">{part.binLocation}</span>
             </div>
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-slate-300 block mb-1.5">
+            <label className="text-xs font-semibold text-[#F3F5F7] block mb-1.5">
               Quantity of Units Received *
             </label>
             <div className="flex items-center gap-2">
@@ -66,7 +66,7 @@ export const RestockModal: React.FC<RestockModalProps> = ({ part, onClose }) => 
                 min={1}
                 value={qtyToAdd}
                 onChange={(e) => setQtyToAdd(Number(e.target.value))}
-                className="w-full bg-slate-800 border border-slate-700 text-slate-100 text-sm font-mono font-bold rounded-xl p-3 focus:ring-2 focus:ring-emerald-500"
+                className="w-full bg-[#0A0D12] border border-[#262E38] text-[#F3F5F7] text-sm font-mono font-bold rounded-xl p-3 focus:ring-2 focus:ring-[#35D07F]/50 focus:outline-none"
               />
             </div>
             <div className="flex gap-2 mt-2">
@@ -75,7 +75,7 @@ export const RestockModal: React.FC<RestockModalProps> = ({ part, onClose }) => 
                   key={preset}
                   type="button"
                   onClick={() => setQtyToAdd(preset)}
-                  className="flex-1 py-1 text-xs font-semibold rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-colors"
+                  className="flex-1 py-1 text-xs font-semibold rounded-lg bg-[#1A2029] hover:bg-[#262E38] text-[#9BA7B4] border border-[#262E38] transition-colors"
                 >
                   +{preset}
                 </button>
@@ -83,18 +83,18 @@ export const RestockModal: React.FC<RestockModalProps> = ({ part, onClose }) => 
             </div>
           </div>
 
-          <div className="pt-3 border-t border-slate-800 flex items-center justify-end gap-3">
+          <div className="pt-3 border-t border-[#262E38] flex items-center justify-end gap-3">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-xs font-semibold text-slate-400 hover:text-slate-200 bg-slate-800 rounded-xl"
+              className="px-4 py-2 text-xs font-semibold text-[#9BA7B4] hover:text-[#F3F5F7] bg-[#1A2029] rounded-xl"
             >
               Cancel
             </button>
             <button
               type="submit"
               id="confirm-restock-btn"
-              className="px-5 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 rounded-xl shadow-md shadow-emerald-600/20 flex items-center gap-1.5"
+              className="px-5 py-2 text-xs font-bold text-[#0A0D12] bg-[#35D07F] hover:bg-[#2bb868] rounded-xl shadow-md shadow-[#35D07F]/20 flex items-center gap-1.5 uppercase tracking-wider"
             >
               <Plus className="w-4 h-4" />
               <span>Confirm Restock</span>
