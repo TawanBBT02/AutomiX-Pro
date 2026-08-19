@@ -1,26 +1,179 @@
 @import "tailwindcss";
 
-@layer utilities {
-  /* Custom thin scrollbar */
-  .custom-scrollbar::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
+@layer base {
+  :root {
+    --bg-void: #0a0d12;
+    --bg-panel: #12161d;
+    --bg-panel-elevated: #1a2029;
+    --bg-panel-hover: #20272f;
+    --line-default: #262e38;
+    --line-bright: #3a4552;
+
+    --heat: #ff4e14;
+    --heat-dim: #7a2c10;
+    --heat-glow: rgba(255, 78, 20, 0.35);
+
+    --coolant: #00e6c3;
+    --coolant-dim: #0c4a42;
+    --coolant-glow: rgba(0, 230, 195, 0.30);
+
+    --volt: #ffc53d;
+    --danger: #ff3b4e;
+    --success: #35d07f;
+
+    --text-primary: #f3f5f7;
+    --text-muted: #9ba7b4;
+    --text-low: #5c6773;
   }
-  .custom-scrollbar::-webkit-scrollbar-track {
-    background: transparent;
+
+  body {
+    background-color: var(--bg-void);
+    color: var(--text-primary);
+    font-family: 'Inter', 'Sarabun', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   }
-  .custom-scrollbar::-webkit-scrollbar-thumb {
-    background: #334155;
-    border-radius: 9999px;
-  }
-  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-    background: #475569;
-  }
+}
+
+/* Blueprint Grid Texture & Engine Ambient Glows */
+.blueprint-grid {
+  background-color: #0a0d12;
+  background-image:
+    linear-gradient(to right, rgba(38, 46, 56, 0.45) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(38, 46, 56, 0.45) 1px, transparent 1px),
+    radial-gradient(circle at 10% 10%, rgba(255, 78, 20, 0.09) 0%, transparent 45%),
+    radial-gradient(circle at 90% 15%, rgba(0, 230, 195, 0.08) 0%, transparent 50%);
+  background-size: 48px 48px, 48px 48px, 100% 100%, 100% 100%;
+  background-position: 0 0, 0 0, 0 0, 0 0;
+}
+
+/* Hazard Stripe divider motif */
+.hazard-stripe {
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 78, 20, 0.2),
+    rgba(255, 78, 20, 0.2) 8px,
+    rgba(18, 22, 29, 0.8) 8px,
+    rgba(18, 22, 29, 0.8) 16px
+  );
+}
+
+.hazard-stripe-coolant {
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(0, 230, 195, 0.2),
+    rgba(0, 230, 195, 0.2) 8px,
+    rgba(18, 22, 29, 0.8) 8px,
+    rgba(18, 22, 29, 0.8) 16px
+  );
+}
+
+/* Fonts */
+.font-display {
+  font-family: 'Oswald', 'Sarabun', sans-serif;
+  letter-spacing: 0.02em;
+}
+
+.font-mono {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* Custom thin scrollbar */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #262e38;
+  border-radius: 4px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #3a4552;
+}
+
+/* Heat & Coolant Glow utilities */
+.glow-heat {
+  box-shadow: 0 0 16px rgba(255, 78, 20, 0.35);
+}
+
+.glow-coolant {
+  box-shadow: 0 0 16px rgba(0, 230, 195, 0.30);
+}
+
+.glow-volt {
+  box-shadow: 0 0 16px rgba(255, 197, 61, 0.30);
+}
+
+.glow-danger {
+  box-shadow: 0 0 16px rgba(255, 59, 78, 0.35);
+}
+
+/* Gauge Dial Animation */
+.gauge-ring {
+  transform: rotate(-90deg);
+  transform-origin: 50% 50%;
+  transition: stroke-dashoffset 0.6s ease-in-out, stroke 0.3s ease;
+}
+
+/* Light Theme Mode Overrides */
+[data-theme="light"] {
+  color-scheme: light;
+}
+
+[data-theme="light"] .blueprint-grid {
+  background-color: #f1f5f9;
+  background-image:
+    linear-gradient(to right, rgba(203, 213, 225, 0.6) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(203, 213, 225, 0.6) 1px, transparent 1px),
+    radial-gradient(circle at 10% 10%, rgba(255, 78, 20, 0.05) 0%, transparent 45%),
+    radial-gradient(circle at 90% 15%, rgba(0, 230, 195, 0.05) 0%, transparent 50%);
+}
+
+[data-theme="light"] .bg-slate-950,
+[data-theme="light"] .bg-\[\#0A0D12\] {
+  background-color: #f1f5f9 !important;
+  color: #0f172a !important;
+}
+
+[data-theme="light"] .bg-slate-900,
+[data-theme="light"] .bg-\[\#12161D\] {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+}
+
+[data-theme="light"] .bg-slate-800,
+[data-theme="light"] .bg-\[\#1A2029\] {
+  background-color: #f8fafc !important;
+}
+
+[data-theme="light"] .border-slate-800,
+[data-theme="light"] .border-\[\#262E38\] {
+  border-color: #e2e8f0 !important;
+}
+
+[data-theme="light"] .text-slate-100,
+[data-theme="light"] .text-\[\#F3F5F7\] {
+  color: #0f172a !important;
+}
+
+[data-theme="light"] .text-slate-400,
+[data-theme="light"] .text-\[\#9BA7B4\] {
+  color: #64748b !important;
+}
+
+[data-theme="light"] input,
+[data-theme="light"] select,
+[data-theme="light"] textarea {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
 }
 
 @media print {
   body {
     background-color: white !important;
     color: black !important;
+    background-image: none !important;
   }
 }

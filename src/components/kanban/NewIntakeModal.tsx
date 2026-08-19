@@ -13,6 +13,10 @@ import {
   Trash2,
   AlertCircle,
   Plus,
+  Flame,
+  Gauge,
+  Clock,
+  ShieldAlert,
 } from 'lucide-react';
 
 export const NewIntakeModal: React.FC = () => {
@@ -25,6 +29,8 @@ export const NewIntakeModal: React.FC = () => {
     addCustomer,
     addVehicle,
     createIntakeJob,
+    addToast,
+    t,
   } = useShop();
 
   const [step, setStep] = useState<1 | 2 | 3>(1);
@@ -42,9 +48,9 @@ export const NewIntakeModal: React.FC = () => {
   const [newPlate, setNewPlate] = useState('');
   const [newMake, setNewMake] = useState('Toyota');
   const [newModel, setNewModel] = useState('');
-  const [newYear, setNewYear] = useState(2022);
+  const [newYear, setNewYear] = useState(2023);
   const [newColor, setNewColor] = useState('White');
-  const [mileage, setMileage] = useState<number>(35000);
+  const [mileage, setMileage] = useState<string>('35000');
   const [fuelLevel, setFuelLevel] = useState<'E' | '1/4' | '1/2' | '3/4' | 'Full'>('1/2');
 
   // Step 3: Issue & Photos
@@ -74,7 +80,7 @@ export const NewIntakeModal: React.FC = () => {
       const custVehicles = vehicles.filter((v) => v.customerId === selectedCustomerId);
       if (custVehicles.length > 0) {
         setSelectedVehicleId(custVehicles[0].id);
-        setMileage(custVehicles[0].mileage);
+        setMileage(custVehicles[0].mileage?.toString() || '45000');
         setIsCreatingNewVehicle(false);
       } else {
         setSelectedVehicleId('');
@@ -109,7 +115,11 @@ export const NewIntakeModal: React.FC = () => {
       } else if (!selectedVehicleId) {
         errs.vehicle = 'Please select a vehicle or register a new one';
       }
-      if (!mileage || mileage <= 0) errs.mileage = 'Valid current mileage is required';
+
+      const numMileage = Number(mileage);
+      if (!mileage || isNaN(numMileage) || numMileage <= 0) {
+        errs.mileage = 'Mileage must be a positive numeric value';
+      }
 
       if (Object.keys(errs).length > 0) {
         setErrors(errs);
@@ -135,10 +145,17 @@ export const NewIntakeModal: React.FC = () => {
     }
   };
 
+  const removePhoto = (index: number) => {
+    setPhotos((prev) => prev.filter((_, idx) => idx !== index));
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const errs: { [key: string]: string } = {};
-    if (!reportedIssue.trim()) errs.reportedIssue = 'Reported issue description is required';
+
+    if (!reportedIssue.trim()) {
+      errs.reportedIssue = 'Reported issue description is required';
+    }
 
     if (Object.keys(errs).length > 0) {
       setErrors(errs);
@@ -210,128 +227,143 @@ export const NewIntakeModal: React.FC = () => {
   const customerVehicles = vehicles.filter((v) => v.customerId === selectedCustomerId);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0A0D12]/85 backdrop-blur-sm animate-in fade-in duration-200">
       <div
         id="new-intake-modal"
-        className="w-full max-w-2xl bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+        className="w-full max-w-2xl bg-[#12161D] border border-[#262E38] rounded-xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
       >
         {/* Modal Header */}
-        <div className="p-5 border-b border-slate-800 flex items-center justify-between shrink-0">
+        <div className="p-5 border-b border-[#262E38] flex items-center justify-between shrink-0 bg-[#1A2029]">
           <div>
-            <h2 className="text-lg font-bold text-slate-100 flex items-center gap-2">
-              Vehicle Check-In / New Intake
+            <div className="flex items-center gap-2 font-mono text-[10px] font-bold text-[#FF4E14] uppercase tracking-widest mb-0.5">
+              <Flame className="w-3.5 h-3.5" />
+              <span>// REPAIR INTAKE WORKFLOW // STEP {step} OF 3</span>
+            </div>
+            <h2 className="text-lg font-bold text-[#F3F5F7] font-display uppercase tracking-wide">
+              Vehicle Check-In & Service Intake
             </h2>
-            <p className="text-xs text-slate-400">Step {step} of 3 • {step === 1 ? 'Customer Info' : step === 2 ? 'Vehicle & Fuel' : 'Reported Issue & Condition'}</p>
           </div>
           <button
             onClick={closeNewIntakeModal}
-            className="p-1.5 text-slate-400 hover:text-slate-200 hover:bg-slate-800 rounded-lg transition-colors"
+            className="p-1.5 text-[#9BA7B4] hover:text-[#F3F5F7] hover:bg-[#20272F] rounded-md transition-colors"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Step Indicator Bar */}
-        <div className="px-6 py-3 bg-slate-950/50 border-b border-slate-800/80 flex items-center justify-between text-xs font-semibold shrink-0">
-          <div className={`flex items-center gap-2 ${step >= 1 ? 'text-blue-400' : 'text-slate-500'}`}>
-            <span className="w-5 h-5 rounded-full bg-blue-500/20 flex items-center justify-center border border-blue-500/30">1</span>
-            <span>Customer</span>
+        <div className="px-6 py-3 bg-[#0A0D12] border-b border-[#262E38] flex items-center justify-between text-xs font-mono font-bold shrink-0">
+          <div className={`flex items-center gap-2 ${step >= 1 ? 'text-[#00E6C3]' : 'text-[#5C6773]'}`}>
+            <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[11px] border ${step >= 1 ? 'bg-[#0C4A42] border-[#00E6C3] text-[#00E6C3]' : 'border-[#262E38]'}`}>
+              1
+            </span>
+            <span>CUSTOMER</span>
           </div>
-          <ChevronRight className="w-4 h-4 text-slate-600" />
-          <div className={`flex items-center gap-2 ${step >= 2 ? 'text-blue-400' : 'text-slate-500'}`}>
-            <span className={`w-5 h-5 rounded-full flex items-center justify-center border ${step >= 2 ? 'bg-blue-500/20 border-blue-500/30' : 'bg-slate-800 border-slate-700'}`}>2</span>
-            <span>Vehicle</span>
+          <ChevronRight className="w-4 h-4 text-[#3A4552]" />
+
+          <div className={`flex items-center gap-2 ${step >= 2 ? 'text-[#00E6C3]' : 'text-[#5C6773]'}`}>
+            <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[11px] border ${step >= 2 ? 'bg-[#0C4A42] border-[#00E6C3] text-[#00E6C3]' : 'border-[#262E38]'}`}>
+              2
+            </span>
+            <span>VEHICLE & FUEL</span>
           </div>
-          <ChevronRight className="w-4 h-4 text-slate-600" />
-          <div className={`flex items-center gap-2 ${step >= 3 ? 'text-blue-400' : 'text-slate-500'}`}>
-            <span className={`w-5 h-5 rounded-full flex items-center justify-center border ${step >= 3 ? 'bg-blue-500/20 border-blue-500/30' : 'bg-slate-800 border-slate-700'}`}>3</span>
-            <span>Issue & Inspection</span>
+          <ChevronRight className="w-4 h-4 text-[#3A4552]" />
+
+          <div className={`flex items-center gap-2 ${step >= 3 ? 'text-[#FF4E14]' : 'text-[#5C6773]'}`}>
+            <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[11px] border ${step >= 3 ? 'bg-[#7A2C10] border-[#FF4E14] text-[#FF4E14]' : 'border-[#262E38]'}`}>
+              3
+            </span>
+            <span>ISSUE & PHOTOS</span>
           </div>
         </div>
 
-        {/* Form Body */}
-        <form onSubmit={handleSubmit} className="p-6 overflow-y-auto custom-scrollbar flex-1 space-y-4">
-          {/* STEP 1: Customer Selection */}
+        {/* Modal Scrollable Body */}
+        <div className="p-6 overflow-y-auto flex-1 custom-scrollbar space-y-5">
+          {/* STEP 1: Customer Info */}
           {step === 1 && (
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <label className="text-xs font-bold text-slate-300 uppercase tracking-wider">
-                  Select Registered Customer
-                </label>
+            <div className="space-y-4 animate-in fade-in duration-150">
+              <div className="flex items-center justify-between border-b border-[#262E38] pb-2">
+                <span className="text-xs font-mono font-bold text-[#9BA7B4] uppercase">Customer Selection</span>
                 <button
                   type="button"
                   onClick={() => setIsCreatingNewCustomer(!isCreatingNewCustomer)}
-                  className="text-xs font-semibold text-blue-400 hover:text-blue-300 flex items-center gap-1"
+                  className="text-xs font-mono font-bold text-[#00E6C3] hover:text-white flex items-center gap-1"
                 >
                   <Plus className="w-3.5 h-3.5" />
-                  {isCreatingNewCustomer ? 'Choose from existing' : '+ Register New Customer'}
+                  {isCreatingNewCustomer ? 'Select Existing Customer' : '+ Register New Customer'}
                 </button>
               </div>
 
               {!isCreatingNewCustomer ? (
-                <div className="space-y-2">
+                <div>
+                  <label className="block text-xs font-mono font-bold text-[#9BA7B4] uppercase mb-1.5">
+                    Select Registered Customer *
+                  </label>
                   <select
-                    id="intake-select-customer"
+                    id="intake-customer-select"
                     value={selectedCustomerId}
                     onChange={(e) => setSelectedCustomerId(e.target.value)}
-                    className="w-full bg-slate-800 border border-slate-700 text-slate-100 rounded-xl p-3 text-sm focus:ring-2 focus:ring-blue-500"
+                    className="w-full bg-[#1A2029] border border-[#262E38] rounded-lg px-3.5 py-2.5 text-xs text-[#F3F5F7] font-mono focus:outline-none focus:border-[#00E6C3]"
                   >
                     {customers.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.name} ({c.phone}) — {c.vehicleIds.length} vehicle(s)
+                      <option key={c.id} value={c.id} className="bg-[#12161D] text-[#F3F5F7]">
+                        {c.name} ({c.phone}) • {vehicles.filter((v) => v.customerId === c.id).length} vehicle(s)
                       </option>
                     ))}
                   </select>
                   {errors.customer && (
-                    <p className="text-xs text-rose-400 flex items-center gap-1">
-                      <AlertCircle className="w-3.5 h-3.5" /> {errors.customer}
+                    <p className="text-xs text-[#FF3B4E] font-mono mt-1 flex items-center gap-1">
+                      <AlertCircle className="w-3 h-3" /> {errors.customer}
                     </p>
                   )}
                 </div>
               ) : (
-                <div className="p-4 rounded-xl bg-slate-800/60 border border-slate-700 space-y-3">
+                <div className="space-y-3 p-4 rounded-lg bg-[#1A2029] border border-[#262E38]">
                   <div>
-                    <label className="text-xs font-semibold text-slate-300 block mb-1">
-                      Full Customer Name *
+                    <label className="block text-xs font-mono font-bold text-[#9BA7B4] uppercase mb-1">
+                      Full Name *
                     </label>
                     <input
-                      id="new-customer-name"
+                      id="new-cust-name-input"
                       type="text"
                       value={newCustName}
                       onChange={(e) => setNewCustName(e.target.value)}
-                      placeholder="e.g. Somsak Jaidee"
-                      className="w-full bg-slate-900 border border-slate-700 text-slate-100 text-sm rounded-lg p-2.5 focus:border-blue-500"
+                      placeholder="e.g., Somchai Prasert"
+                      className="w-full bg-[#12161D] border border-[#262E38] rounded-lg px-3 py-2 text-xs text-[#F3F5F7] font-mono focus:outline-none focus:border-[#00E6C3]"
                     />
-                    {errors.custName && <p className="text-xs text-rose-400 mt-1">{errors.custName}</p>}
+                    {errors.custName && (
+                      <p className="text-xs text-[#FF3B4E] font-mono mt-1">{errors.custName}</p>
+                    )}
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="text-xs font-semibold text-slate-300 block mb-1">
+                      <label className="block text-xs font-mono font-bold text-[#9BA7B4] uppercase mb-1">
                         Phone Number *
                       </label>
                       <input
-                        id="new-customer-phone"
+                        id="new-cust-phone-input"
                         type="text"
                         value={newCustPhone}
                         onChange={(e) => setNewCustPhone(e.target.value)}
-                        placeholder="081-XXX-XXXX"
-                        className="w-full bg-slate-900 border border-slate-700 text-slate-100 text-sm rounded-lg p-2.5 focus:border-blue-500"
+                        placeholder="081-234-5678"
+                        className="w-full bg-[#12161D] border border-[#262E38] rounded-lg px-3 py-2 text-xs text-[#F3F5F7] font-mono focus:outline-none focus:border-[#00E6C3]"
                       />
-                      {errors.custPhone && <p className="text-xs text-rose-400 mt-1">{errors.custPhone}</p>}
+                      {errors.custPhone && (
+                        <p className="text-xs text-[#FF3B4E] font-mono mt-1">{errors.custPhone}</p>
+                      )}
                     </div>
-
                     <div>
-                      <label className="text-xs font-semibold text-slate-300 block mb-1">
+                      <label className="block text-xs font-mono font-bold text-[#9BA7B4] uppercase mb-1">
                         Email Address
                       </label>
                       <input
-                        id="new-customer-email"
+                        id="new-cust-email-input"
                         type="email"
                         value={newCustEmail}
                         onChange={(e) => setNewCustEmail(e.target.value)}
-                        placeholder="customer@email.com"
-                        className="w-full bg-slate-900 border border-slate-700 text-slate-100 text-sm rounded-lg p-2.5 focus:border-blue-500"
+                        placeholder="somchai@gmail.com"
+                        className="w-full bg-[#12161D] border border-[#262E38] rounded-lg px-3 py-2 text-xs text-[#F3F5F7] font-mono focus:outline-none focus:border-[#00E6C3]"
                       />
                     </div>
                   </div>
@@ -342,150 +374,160 @@ export const NewIntakeModal: React.FC = () => {
 
           {/* STEP 2: Vehicle & Fuel Level */}
           {step === 2 && (
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <label className="text-xs font-bold text-slate-300 uppercase tracking-wider">
-                  Vehicle Details
-                </label>
-                <button
-                  type="button"
-                  onClick={() => setIsCreatingNewVehicle(!isCreatingNewVehicle)}
-                  className="text-xs font-semibold text-blue-400 hover:text-blue-300 flex items-center gap-1"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                  {isCreatingNewVehicle ? 'Choose linked vehicle' : '+ Register New Vehicle'}
-                </button>
+            <div className="space-y-4 animate-in fade-in duration-150">
+              <div className="flex items-center justify-between border-b border-[#262E38] pb-2">
+                <span className="text-xs font-mono font-bold text-[#9BA7B4] uppercase">Vehicle Identification</span>
+                {customerVehicles.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setIsCreatingNewVehicle(!isCreatingNewVehicle)}
+                    className="text-xs font-mono font-bold text-[#00E6C3] hover:text-white flex items-center gap-1"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    {isCreatingNewVehicle ? 'Select Customer Vehicle' : '+ Add New Vehicle'}
+                  </button>
+                )}
               </div>
 
               {!isCreatingNewVehicle && customerVehicles.length > 0 ? (
-                <div className="space-y-2">
+                <div>
+                  <label className="block text-xs font-mono font-bold text-[#9BA7B4] uppercase mb-1.5">
+                    Select Customer Vehicle *
+                  </label>
                   <select
-                    id="intake-select-vehicle"
+                    id="intake-vehicle-select"
                     value={selectedVehicleId}
                     onChange={(e) => {
                       setSelectedVehicleId(e.target.value);
-                      const veh = vehicles.find((v) => v.id === e.target.value);
-                      if (veh) setMileage(veh.mileage);
+                      const sel = customerVehicles.find((v) => v.id === e.target.value);
+                      if (sel) setMileage(sel.mileage.toString());
                     }}
-                    className="w-full bg-slate-800 border border-slate-700 text-slate-100 rounded-xl p-3 text-sm focus:ring-2 focus:ring-blue-500"
+                    className="w-full bg-[#1A2029] border border-[#262E38] rounded-lg px-3.5 py-2.5 text-xs text-[#F3F5F7] font-mono focus:outline-none focus:border-[#00E6C3]"
                   >
                     {customerVehicles.map((v) => (
-                      <option key={v.id} value={v.id}>
+                      <option key={v.id} value={v.id} className="bg-[#12161D] text-[#F3F5F7]">
                         [{v.plate}] {v.year} {v.make} {v.model} ({v.color})
                       </option>
                     ))}
                   </select>
                 </div>
               ) : (
-                <div className="p-4 rounded-xl bg-slate-800/60 border border-slate-700 space-y-3">
+                <div className="space-y-3 p-4 rounded-lg bg-[#1A2029] border border-[#262E38]">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="text-xs font-semibold text-slate-300 block mb-1">
+                      <label className="block text-xs font-mono font-bold text-[#9BA7B4] uppercase mb-1">
                         License Plate *
                       </label>
                       <input
-                        id="new-vehicle-plate"
+                        id="new-veh-plate-input"
                         type="text"
                         value={newPlate}
                         onChange={(e) => setNewPlate(e.target.value)}
-                        placeholder="e.g. 4KK8888"
-                        className="w-full bg-slate-900 border border-slate-700 text-slate-100 text-sm font-mono font-bold rounded-lg p-2.5 focus:border-blue-500"
+                        placeholder="1กข-9999"
+                        className="w-full bg-[#12161D] border border-[#262E38] rounded-lg px-3 py-2 text-xs text-[#F3F5F7] font-mono uppercase focus:outline-none focus:border-[#00E6C3]"
                       />
-                      {errors.plate && <p className="text-xs text-rose-400 mt-1">{errors.plate}</p>}
+                      {errors.plate && (
+                        <p className="text-xs text-[#FF3B4E] font-mono mt-1">{errors.plate}</p>
+                      )}
                     </div>
-
                     <div>
-                      <label className="text-xs font-semibold text-slate-300 block mb-1">
+                      <label className="block text-xs font-mono font-bold text-[#9BA7B4] uppercase mb-1">
                         Make *
                       </label>
                       <input
-                        id="new-vehicle-make"
+                        id="new-veh-make-input"
                         type="text"
                         value={newMake}
                         onChange={(e) => setNewMake(e.target.value)}
-                        placeholder="e.g. Toyota, Honda, Ford"
-                        className="w-full bg-slate-900 border border-slate-700 text-slate-100 text-sm rounded-lg p-2.5 focus:border-blue-500"
+                        placeholder="Toyota, Honda, BMW..."
+                        className="w-full bg-[#12161D] border border-[#262E38] rounded-lg px-3 py-2 text-xs text-[#F3F5F7] font-mono focus:outline-none focus:border-[#00E6C3]"
                       />
-                      {errors.make && <p className="text-xs text-rose-400 mt-1">{errors.make}</p>}
+                      {errors.make && (
+                        <p className="text-xs text-[#FF3B4E] font-mono mt-1">{errors.make}</p>
+                      )}
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div className="grid grid-cols-3 gap-3">
                     <div>
-                      <label className="text-xs font-semibold text-slate-300 block mb-1">
+                      <label className="block text-xs font-mono font-bold text-[#9BA7B4] uppercase mb-1">
                         Model *
                       </label>
                       <input
-                        id="new-vehicle-model"
+                        id="new-veh-model-input"
                         type="text"
                         value={newModel}
                         onChange={(e) => setNewModel(e.target.value)}
-                        placeholder="e.g. Civic, Fortuner"
-                        className="w-full bg-slate-900 border border-slate-700 text-slate-100 text-sm rounded-lg p-2.5 focus:border-blue-500"
+                        placeholder="Corolla Cross"
+                        className="w-full bg-[#12161D] border border-[#262E38] rounded-lg px-3 py-2 text-xs text-[#F3F5F7] font-mono focus:outline-none focus:border-[#00E6C3]"
                       />
-                      {errors.model && <p className="text-xs text-rose-400 mt-1">{errors.model}</p>}
+                      {errors.model && (
+                        <p className="text-xs text-[#FF3B4E] font-mono mt-1">{errors.model}</p>
+                      )}
                     </div>
-
                     <div>
-                      <label className="text-xs font-semibold text-slate-300 block mb-1">
+                      <label className="block text-xs font-mono font-bold text-[#9BA7B4] uppercase mb-1">
                         Year
                       </label>
                       <input
-                        id="new-vehicle-year"
                         type="number"
                         value={newYear}
                         onChange={(e) => setNewYear(Number(e.target.value))}
-                        className="w-full bg-slate-900 border border-slate-700 text-slate-100 text-sm rounded-lg p-2.5 focus:border-blue-500"
+                        className="w-full bg-[#12161D] border border-[#262E38] rounded-lg px-3 py-2 text-xs text-[#F3F5F7] font-mono focus:outline-none focus:border-[#00E6C3]"
                       />
                     </div>
-
                     <div>
-                      <label className="text-xs font-semibold text-slate-300 block mb-1">
+                      <label className="block text-xs font-mono font-bold text-[#9BA7B4] uppercase mb-1">
                         Color
                       </label>
                       <input
-                        id="new-vehicle-color"
                         type="text"
                         value={newColor}
                         onChange={(e) => setNewColor(e.target.value)}
-                        placeholder="e.g. Silver, Black"
-                        className="w-full bg-slate-900 border border-slate-700 text-slate-100 text-sm rounded-lg p-2.5 focus:border-blue-500"
+                        placeholder="Silver"
+                        className="w-full bg-[#12161D] border border-[#262E38] rounded-lg px-3 py-2 text-xs text-[#F3F5F7] font-mono focus:outline-none focus:border-[#00E6C3]"
                       />
                     </div>
                   </div>
                 </div>
               )}
 
-              {/* Mileage & Fuel Level */}
+              {/* Odometer & Fuel Level Gauge */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
                 <div>
-                  <label className="text-xs font-semibold text-slate-300 block mb-1">
-                    Current Odometer (km) *
+                  <label className="block text-xs font-mono font-bold text-[#9BA7B4] uppercase mb-1">
+                    Current Odometer (KM) *
                   </label>
-                  <input
-                    id="intake-odometer-input"
-                    type="number"
-                    value={mileage}
-                    onChange={(e) => setMileage(Number(e.target.value))}
-                    className="w-full bg-slate-800 border border-slate-700 text-slate-100 text-sm font-mono rounded-xl p-3 focus:ring-2 focus:ring-blue-500"
-                  />
-                  {errors.mileage && <p className="text-xs text-rose-400 mt-1">{errors.mileage}</p>}
+                  <div className="relative">
+                    <input
+                      id="intake-mileage-input"
+                      type="number"
+                      value={mileage}
+                      onChange={(e) => setMileage(e.target.value)}
+                      placeholder="35000"
+                      className="w-full bg-[#1A2029] border border-[#262E38] rounded-lg pl-3 pr-10 py-2.5 text-xs text-[#F3F5F7] font-mono font-bold focus:outline-none focus:border-[#00E6C3]"
+                    />
+                    <span className="absolute right-3 top-2.5 text-xs font-mono text-[#5C6773]">KM</span>
+                  </div>
+                  {errors.mileage && (
+                    <p className="text-xs text-[#FF3B4E] font-mono mt-1">{errors.mileage}</p>
+                  )}
                 </div>
 
                 <div>
-                  <label className="text-xs font-semibold text-slate-300 block mb-1">
-                    Fuel Gauge Level
+                  <label className="block text-xs font-mono font-bold text-[#9BA7B4] uppercase mb-1">
+                    Intake Fuel Level *
                   </label>
-                  <div className="grid grid-cols-5 gap-1.5">
+                  <div className="grid grid-cols-5 gap-1 bg-[#1A2029] p-1 rounded-lg border border-[#262E38]">
                     {(['E', '1/4', '1/2', '3/4', 'Full'] as const).map((lvl) => (
                       <button
                         key={lvl}
                         type="button"
                         onClick={() => setFuelLevel(lvl)}
-                        className={`py-2.5 text-xs font-bold rounded-lg border transition-colors ${
+                        className={`py-1.5 text-xs font-mono font-bold rounded transition-all ${
                           fuelLevel === lvl
-                            ? 'bg-blue-600 text-white border-blue-500'
-                            : 'bg-slate-800 text-slate-400 border-slate-700 hover:bg-slate-700'
+                            ? 'bg-[#00E6C3] text-black shadow-sm'
+                            : 'text-[#9BA7B4] hover:text-[#F3F5F7]'
                         }`}
                       >
                         {lvl}
@@ -497,41 +539,42 @@ export const NewIntakeModal: React.FC = () => {
             </div>
           )}
 
-          {/* STEP 3: Issue & Photos */}
+          {/* STEP 3: Issue & Condition Photos */}
           {step === 3 && (
-            <div className="space-y-4">
+            <div className="space-y-4 animate-in fade-in duration-150">
               <div>
-                <label className="text-xs font-bold text-slate-300 uppercase tracking-wider block mb-1.5">
-                  Reported Customer Issue / Symptoms *
+                <label className="block text-xs font-mono font-bold text-[#9BA7B4] uppercase mb-1.5">
+                  Reported Issue / Customer Concern *
                 </label>
                 <textarea
                   id="intake-reported-issue-input"
                   rows={3}
                   value={reportedIssue}
                   onChange={(e) => setReportedIssue(e.target.value)}
-                  placeholder="Describe abnormal sounds, dashboard warning lights, vibration, maintenance requested..."
-                  className="w-full bg-slate-800 border border-slate-700 text-slate-100 text-sm rounded-xl p-3 focus:ring-2 focus:ring-blue-500 leading-relaxed"
+                  placeholder="Describe abnormal sounds, warning lights, maintenance requested, or collision damage..."
+                  className="w-full bg-[#1A2029] border border-[#262E38] rounded-lg p-3 text-xs text-[#F3F5F7] font-sans leading-relaxed focus:outline-none focus:border-[#FF4E14]"
                 />
                 {errors.reportedIssue && (
-                  <p className="text-xs text-rose-400 mt-1 flex items-center gap-1">
-                    <AlertCircle className="w-3.5 h-3.5" /> {errors.reportedIssue}
+                  <p className="text-xs text-[#FF3B4E] font-mono mt-1 flex items-center gap-1">
+                    <AlertCircle className="w-3 h-3" /> {errors.reportedIssue}
                   </p>
                 )}
               </div>
 
+              {/* Assignment & Target SLA */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="text-xs font-semibold text-slate-300 block mb-1">
-                    Assign Technician
+                  <label className="block text-xs font-mono font-bold text-[#9BA7B4] uppercase mb-1">
+                    Assigned Lead Tech
                   </label>
                   <select
-                    id="intake-assigned-tech"
+                    id="intake-tech-select"
                     value={assignedTechId}
                     onChange={(e) => setAssignedTechId(e.target.value)}
-                    className="w-full bg-slate-800 border border-slate-700 text-slate-100 text-xs rounded-xl p-2.5 focus:ring-2 focus:ring-blue-500"
+                    className="w-full bg-[#1A2029] border border-[#262E38] rounded-lg px-3 py-2 text-xs text-[#F3F5F7] font-mono focus:outline-none focus:border-[#00E6C3]"
                   >
                     {technicians.map((t) => (
-                      <option key={t.id} value={t.id}>
+                      <option key={t.id} value={t.id} className="bg-[#12161D] text-[#F3F5F7]">
                         {t.name} ({t.status})
                       </option>
                     ))}
@@ -539,100 +582,134 @@ export const NewIntakeModal: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="text-xs font-semibold text-slate-300 block mb-1">
-                    Job Priority
+                  <label className="block text-xs font-mono font-bold text-[#9BA7B4] uppercase mb-1">
+                    Priority Level
                   </label>
                   <select
-                    id="intake-priority-select"
                     value={priority}
                     onChange={(e) => setPriority(e.target.value as any)}
-                    className="w-full bg-slate-800 border border-slate-700 text-slate-100 text-xs rounded-xl p-2.5 focus:ring-2 focus:ring-blue-500"
+                    className="w-full bg-[#1A2029] border border-[#262E38] rounded-lg px-3 py-2 text-xs text-[#F3F5F7] font-mono focus:outline-none focus:border-[#00E6C3]"
                   >
                     <option value="Low">Low</option>
                     <option value="Normal">Normal</option>
-                    <option value="High">High Priority</option>
-                    <option value="Urgent">Urgent</option>
+                    <option value="High">High (Rush)</option>
+                    <option value="Urgent">Urgent (Express)</option>
                   </select>
                 </div>
 
                 <div>
-                  <label className="text-xs font-semibold text-slate-300 block mb-1">
+                  <label className="block text-xs font-mono font-bold text-[#9BA7B4] uppercase mb-1">
                     Target SLA (Hours)
                   </label>
                   <input
-                    id="intake-sla-input"
                     type="number"
                     value={slaHours}
                     onChange={(e) => setSlaHours(Number(e.target.value))}
-                    className="w-full bg-slate-800 border border-slate-700 text-slate-100 text-xs font-mono rounded-xl p-2.5 focus:ring-2 focus:ring-blue-500"
+                    className="w-full bg-[#1A2029] border border-[#262E38] rounded-lg px-3 py-2 text-xs text-[#F3F5F7] font-mono focus:outline-none focus:border-[#00E6C3]"
                   />
                 </div>
               </div>
 
-              {/* Intake Condition Photos Preview */}
+              {/* Photo Upload & Preview Thumbnails */}
               <div>
-                <label className="text-xs font-bold text-slate-300 uppercase tracking-wider block mb-2">
-                  Intake Condition Photos
-                </label>
-                <div className="grid grid-cols-3 sm:grid-cols-4 gap-2.5 mb-3">
-                  {photos.map((url, idx) => (
-                    <div key={idx} className="relative group rounded-xl overflow-hidden border border-slate-700 aspect-video">
-                      <img src={url} alt="Intake" referrerPolicy="no-referrer" className="w-full h-full object-cover" />
+                <div className="flex items-center justify-between mb-2">
+                  <label className="text-xs font-mono font-bold text-[#9BA7B4] uppercase flex items-center gap-1.5">
+                    <Camera className="w-3.5 h-3.5 text-[#00E6C3]" />
+                    Vehicle Condition Photos ({photos.length})
+                  </label>
+                  <label className="text-xs font-mono font-bold text-[#00E6C3] hover:text-white cursor-pointer flex items-center gap-1">
+                    <UploadCloud className="w-3.5 h-3.5" />
+                    <span>Upload Photos</span>
+                    <input
+                      type="file"
+                      multiple
+                      accept="image/*"
+                      onChange={handleFileUpload}
+                      className="hidden"
+                    />
+                  </label>
+                </div>
+
+                <div className="grid grid-cols-3 sm:grid-cols-4 gap-2.5">
+                  {photos.map((src, idx) => (
+                    <div
+                      key={idx}
+                      className="relative rounded-lg overflow-hidden border border-[#262E38] group aspect-video bg-[#0A0D12]"
+                    >
+                      <img
+                        src={src}
+                        alt={`Intake condition photo ${idx + 1}`}
+                        referrerPolicy="no-referrer"
+                        className="w-full h-full object-cover"
+                      />
                       <button
                         type="button"
-                        onClick={() => setPhotos((p) => p.filter((_, i) => i !== idx))}
-                        className="absolute top-1 right-1 p-1 rounded-md bg-rose-600 text-white opacity-0 group-hover:opacity-100 transition-opacity"
+                        onClick={() => removePhoto(idx)}
+                        className="absolute top-1 right-1 p-1 rounded bg-[#FF3B4E] text-white opacity-0 group-hover:opacity-100 transition-opacity"
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        <Trash2 className="w-3 h-3" />
                       </button>
                     </div>
                   ))}
 
-                  <label className="border-2 border-dashed border-slate-700 hover:border-blue-500 rounded-xl flex flex-col items-center justify-center p-3 cursor-pointer text-slate-400 hover:text-blue-400 transition-colors aspect-video bg-slate-800/40">
-                    <Camera className="w-5 h-5 mb-1" />
-                    <span className="text-[11px] font-medium">+ Add Photo</span>
-                    <input type="file" multiple accept="image/*" onChange={handleFileUpload} className="hidden" />
+                  <label className="border-2 border-dashed border-[#262E38] hover:border-[#00E6C3]/60 rounded-lg flex flex-col items-center justify-center p-3 text-center cursor-pointer transition-colors aspect-video bg-[#1A2029]/40">
+                    <UploadCloud className="w-5 h-5 text-[#5C6773]" />
+                    <span className="text-[10px] font-mono text-[#9BA7B4] mt-1">Add Photo</span>
+                    <input
+                      type="file"
+                      multiple
+                      accept="image/*"
+                      onChange={handleFileUpload}
+                      className="hidden"
+                    />
                   </label>
                 </div>
               </div>
             </div>
           )}
+        </div>
 
-          {/* Modal Footer Controls */}
-          <div className="pt-4 border-t border-slate-800 flex items-center justify-between">
-            {step > 1 ? (
-              <button
-                type="button"
-                onClick={() => setStep((s) => (s - 1) as any)}
-                className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-slate-300 bg-slate-800 hover:bg-slate-700 transition-colors"
-              >
-                <ChevronLeft className="w-4 h-4" /> Back
-              </button>
-            ) : (
-              <div />
-            )}
+        {/* Modal Footer Controls */}
+        <div className="p-4 bg-[#1A2029] border-t border-[#262E38] flex items-center justify-between shrink-0">
+          {step > 1 ? (
+            <button
+              type="button"
+              onClick={() => setStep((step - 1) as any)}
+              className="flex items-center gap-1 px-4 py-2 text-xs font-mono font-bold text-[#9BA7B4] hover:text-[#F3F5F7] bg-[#12161D] rounded-lg transition-colors border border-[#262E38]"
+            >
+              <ChevronLeft className="w-4 h-4" /> Back
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={closeNewIntakeModal}
+              className="px-4 py-2 text-xs font-mono font-bold text-[#9BA7B4] hover:text-[#F3F5F7] bg-[#12161D] rounded-lg transition-colors border border-[#262E38]"
+            >
+              Cancel
+            </button>
+          )}
 
-            {step < 3 ? (
-              <button
-                type="button"
-                onClick={handleNextStep}
-                className="flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-xs font-semibold text-white bg-blue-600 hover:bg-blue-500 transition-all shadow-md shadow-blue-600/20"
-              >
-                <span>Continue to Step {step + 1}</span>
-                <ChevronRight className="w-4 h-4" />
-              </button>
-            ) : (
-              <button
-                type="submit"
-                id="submit-new-intake-btn"
-                className="flex items-center gap-2 px-6 py-2.5 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 transition-all shadow-md shadow-emerald-600/20"
-              >
-                <Check className="w-4 h-4" />
-                <span>Create Intake Ticket (Received)</span>
-              </button>
-            )}
-          </div>
-        </form>
+          {step < 3 ? (
+            <button
+              type="button"
+              id="intake-next-step-btn"
+              onClick={handleNextStep}
+              className="flex items-center gap-1 px-5 py-2 text-xs font-display font-bold uppercase tracking-wider text-white bg-[#00E6C3] hover:bg-[#00c9aa] text-black rounded-lg shadow-md transition-all"
+            >
+              Next Step <ChevronRight className="w-4 h-4" />
+            </button>
+          ) : (
+            <button
+              type="button"
+              id="intake-submit-btn"
+              onClick={handleSubmit}
+              className="flex items-center gap-2 px-5 py-2 text-xs font-display font-bold uppercase tracking-wider text-white bg-[#FF4E14] hover:bg-[#ff6533] rounded-lg shadow-lg shadow-[#FF4E14]/30 transition-all cursor-pointer"
+            >
+              <Flame className="w-4 h-4 fill-white" />
+              <span>Create Intake Ticket</span>
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );

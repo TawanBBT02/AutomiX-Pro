@@ -1,6 +1,6 @@
 {
-  "name": "AutoFix Hub",
-  "description": "Digital auto repair shop management system with visual Kanban pipeline, inventory tracking, vehicle history, quotations, and analytics.",
+  "name": "AutomiX Pro",
+  "description": "AutomiX Pro — ระบบบริหารจัดการอู่ซ่อมรถยนต์อัจฉริยะ (Smart Garage Operations OS) พร้อมระบบ Kanban, จัดการสต็อกอะไหล่, ประวัติรถยนต์, ใบเสนอราคา และรายงานวิเคราะห์",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

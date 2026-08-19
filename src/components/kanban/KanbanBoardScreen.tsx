@@ -12,9 +12,10 @@ import {
   Archive,
   PlusCircle,
   Search,
-  Filter,
   User,
   SlidersHorizontal,
+  Flame,
+  Activity,
 } from 'lucide-react';
 
 export const KanbanBoardScreen: React.FC = () => {
@@ -24,6 +25,7 @@ export const KanbanBoardScreen: React.FC = () => {
     moveJobStage,
     currentRole,
     openNewIntakeModal,
+    t,
   } = useShop();
 
   const [searchFilter, setSearchFilter] = useState('');
@@ -32,48 +34,61 @@ export const KanbanBoardScreen: React.FC = () => {
   const [dragOverStage, setDragOverStage] = useState<JobStage | null>(null);
   const [jobToCloseId, setJobToCloseId] = useState<string | null>(null);
 
-  const columns: { stage: JobStage; title: string; icon: React.ReactNode; color: string; bgBadge: string }[] = [
+  const columns: {
+    stage: JobStage;
+    title: string;
+    icon: React.ReactNode;
+    color: string;
+    bgBadge: string;
+    topBorder: string;
+  }[] = [
     {
       stage: 'Received',
       title: 'Received',
       icon: <Inbox className="w-4 h-4" />,
-      color: 'border-slate-700/80 bg-slate-900/60',
-      bgBadge: 'bg-slate-700/60 text-slate-300',
+      color: 'border-[#262E38] bg-[#12161D]',
+      bgBadge: 'bg-[#1A2029] text-[#9BA7B4] border border-[#3A4552]',
+      topBorder: 'bg-[#9BA7B4]',
     },
     {
       stage: 'Quoting',
       title: 'Quoting',
-      icon: <FileText className="w-4 h-4" />,
-      color: 'border-blue-500/30 bg-slate-900/60',
-      bgBadge: 'bg-blue-500/20 text-blue-300 border border-blue-500/30',
+      icon: <FileText className="w-4 h-4 text-[#00E6C3]" />,
+      color: 'border-[#262E38] bg-[#12161D]',
+      bgBadge: 'bg-[#0C4A42] text-[#00E6C3] border border-[#00E6C3]/40',
+      topBorder: 'bg-[#00E6C3]',
     },
     {
       stage: 'In Progress',
       title: 'In Progress',
-      icon: <Wrench className="w-4 h-4" />,
-      color: 'border-indigo-500/30 bg-slate-900/60',
-      bgBadge: 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/30',
+      icon: <Wrench className="w-4 h-4 text-[#FF4E14]" />,
+      color: 'border-[#262E38] bg-[#12161D]',
+      bgBadge: 'bg-[#7A2C10]/60 text-[#FF4E14] border border-[#FF4E14]/40',
+      topBorder: 'bg-[#FF4E14]',
     },
     {
       stage: 'Waiting for Parts',
       title: 'Waiting for Parts',
-      icon: <Package className="w-4 h-4" />,
-      color: 'border-amber-500/30 bg-slate-900/60',
-      bgBadge: 'bg-amber-500/20 text-amber-300 border border-amber-500/30',
+      icon: <Package className="w-4 h-4 text-[#FFC53D]" />,
+      color: 'border-[#262E38] bg-[#12161D]',
+      bgBadge: 'bg-[#FFC53D]/15 text-[#FFC53D] border border-[#FFC53D]/40',
+      topBorder: 'bg-[#FFC53D]',
     },
     {
       stage: 'Completed',
       title: 'Completed',
-      icon: <CheckCircle2 className="w-4 h-4" />,
-      color: 'border-emerald-500/30 bg-slate-900/60',
-      bgBadge: 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30',
+      icon: <CheckCircle2 className="w-4 h-4 text-[#35D07F]" />,
+      color: 'border-[#262E38] bg-[#12161D]',
+      bgBadge: 'bg-[#35D07F]/15 text-[#35D07F] border border-[#35D07F]/40',
+      topBorder: 'bg-[#35D07F]',
     },
     {
       stage: 'Closed',
       title: 'Closed',
-      icon: <Archive className="w-4 h-4" />,
-      color: 'border-purple-500/30 bg-slate-900/60',
-      bgBadge: 'bg-purple-500/20 text-purple-300 border border-purple-500/30',
+      icon: <Archive className="w-4 h-4 text-[#9BA7B4]" />,
+      color: 'border-[#262E38] bg-[#12161D]/80',
+      bgBadge: 'bg-[#1A2029] text-[#5C6773] border border-[#262E38]',
+      topBorder: 'bg-[#3A4552]',
     },
   ];
 
@@ -129,18 +144,22 @@ export const KanbanBoardScreen: React.FC = () => {
   };
 
   return (
-    <div id="kanban-board-screen" className="space-y-4 pb-8 flex flex-col h-[calc(100vh-5.5rem)]">
+    <div id="kanban-board-screen" className="space-y-4 pb-6 flex flex-col h-[calc(100vh-6.5rem)] animate-in fade-in duration-300">
       {/* Top Header & Filter Bar */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 shrink-0">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 shrink-0 border-b border-[#262E38] pb-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-100 tracking-tight flex items-center gap-2.5">
-            Repair Orders Pipeline
-            <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
-              {repairOrders.length} total orders
+          <div className="flex items-center gap-2 font-mono text-[11px] font-bold text-[#00E6C3] uppercase tracking-widest mb-1">
+            <span className="w-2 h-2 rounded-full bg-[#FF4E14] shadow-[0_0_8px_#FF4E14]" />
+            <span>// PIPELINE DISPATCH // 6 WORKLOAD STAGES</span>
+          </div>
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#F3F5F7] tracking-tight font-display uppercase flex items-center gap-3">
+            Repair Orders <span className="text-[#FF4E14]">Pipeline</span>
+            <span className="text-xs font-mono font-bold px-2.5 py-0.5 rounded bg-[#1A2029] text-[#00E6C3] border border-[#00E6C3]/30">
+              {repairOrders.length} ORDERS TOTAL
             </span>
           </h1>
-          <p className="text-xs text-slate-400 mt-0.5">
-            Drag cards between stages to update shop floor progress in real-time.
+          <p className="text-xs text-[#9BA7B4] font-mono mt-0.5">
+            Drag cards across bay stages or use card quick-menus to trigger automated inventory sync & customer SMS alerts.
           </p>
         </div>
 
@@ -148,31 +167,31 @@ export const KanbanBoardScreen: React.FC = () => {
         <div className="flex flex-wrap items-center gap-2.5">
           {/* Quick search */}
           <div className="relative">
-            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5" />
+            <Search className="w-3.5 h-3.5 text-[#5C6773] absolute left-3 top-2.5" />
             <input
               id="kanban-search-input"
               type="text"
               value={searchFilter}
               onChange={(e) => setSearchFilter(e.target.value)}
-              placeholder="Filter by issue or #..."
-              className="bg-slate-800 border border-slate-700 text-slate-100 text-xs rounded-xl pl-8 pr-3 py-2 w-44 lg:w-56 focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+              placeholder="Search plate, #, issue..."
+              className="bg-[#12161D] border border-[#262E38] text-[#F3F5F7] placeholder-[#5C6773] text-xs font-mono rounded-lg pl-8 pr-3 py-2 w-44 lg:w-56 focus:outline-none focus:border-[#00E6C3]"
             />
           </div>
 
           {/* Technician selector filter */}
-          <div className="flex items-center gap-1.5 bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-slate-300">
-            <User className="w-3.5 h-3.5 text-slate-400" />
+          <div className="flex items-center gap-1.5 bg-[#12161D] border border-[#262E38] rounded-lg px-2.5 py-1.5 text-xs text-[#9BA7B4]">
+            <User className="w-3.5 h-3.5 text-[#00E6C3]" />
             <select
               id="kanban-tech-filter-select"
               value={selectedTechFilter}
               onChange={(e) => setSelectedTechFilter(e.target.value)}
-              className="bg-transparent text-slate-200 text-xs font-medium focus:outline-none cursor-pointer"
+              className="bg-transparent text-[#F3F5F7] text-xs font-mono font-medium focus:outline-none cursor-pointer"
             >
-              <option value="All" className="bg-slate-800 text-slate-200">
+              <option value="All" className="bg-[#12161D] text-[#F3F5F7]">
                 All Technicians
               </option>
               {technicians.map((t) => (
-                <option key={t.id} value={t.id} className="bg-slate-800 text-slate-200">
+                <option key={t.id} value={t.id} className="bg-[#12161D] text-[#F3F5F7]">
                   {t.name}
                 </option>
               ))}
@@ -183,10 +202,10 @@ export const KanbanBoardScreen: React.FC = () => {
           <button
             id="kanban-new-intake-btn"
             onClick={openNewIntakeModal}
-            className="flex items-center gap-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold px-3.5 py-2 rounded-xl shadow-md shadow-blue-600/20 transition-all"
+            className="flex items-center gap-2 bg-[#FF4E14] hover:bg-[#ff6533] text-white text-xs font-display font-bold uppercase tracking-wider px-4 py-2 rounded-lg shadow-lg shadow-[#FF4E14]/30 border border-[#FF4E14] hover:shadow-[#FF4E14]/50 transition-all active:scale-95 cursor-pointer"
           >
-            <PlusCircle className="w-4 h-4" />
-            <span>New Intake</span>
+            <Flame className="w-4 h-4 fill-white text-white" />
+            <span>+ NEW INTAKE</span>
           </button>
         </div>
       </div>
@@ -196,7 +215,7 @@ export const KanbanBoardScreen: React.FC = () => {
         id="kanban-columns-container"
         className="flex-1 overflow-x-auto overflow-y-hidden pb-2 custom-scrollbar"
       >
-        <div className="flex gap-4 h-full min-w-[1350px]">
+        <div className="flex gap-4 h-full min-w-[1400px]">
           {columns.map((col) => {
             const columnJobs = filteredJobs.filter((j) => j.stage === col.stage);
             const isTarget = dragOverStage === col.stage;
@@ -208,21 +227,24 @@ export const KanbanBoardScreen: React.FC = () => {
                 onDragOver={(e) => handleDragOver(e, col.stage)}
                 onDragLeave={handleDragLeave}
                 onDrop={(e) => handleDrop(e, col.stage)}
-                className={`w-[260px] lg:w-[280px] flex flex-col rounded-2xl border transition-all ${
+                className={`w-[260px] lg:w-[280px] flex flex-col rounded-lg border transition-all relative overflow-hidden ${
                   isTarget
-                    ? 'border-blue-500 bg-blue-950/20 ring-2 ring-blue-500/30'
-                    : `${col.color} bg-slate-900/70`
+                    ? 'border-[#00E6C3] bg-[#0C4A42]/20 ring-2 ring-[#00E6C3]/40 shadow-[0_0_20px_rgba(0,230,195,0.2)]'
+                    : `${col.color}`
                 }`}
               >
+                {/* Top colored edge strip */}
+                <div className={`h-1 w-full ${col.topBorder}`} />
+
                 {/* Column Header */}
-                <div className="p-3 border-b border-slate-800 flex items-center justify-between shrink-0">
+                <div className="p-3 border-b border-[#262E38] flex items-center justify-between shrink-0 bg-[#1A2029]/50">
                   <div className="flex items-center gap-2">
-                    <span className="text-slate-400">{col.icon}</span>
-                    <h2 className="text-xs font-bold text-slate-200 tracking-wide uppercase">
+                    <span>{col.icon}</span>
+                    <h2 className="text-xs font-bold text-[#F3F5F7] font-display uppercase tracking-wider">
                       {col.title}
                     </h2>
                   </div>
-                  <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${col.bgBadge}`}>
+                  <span className={`text-[11px] font-mono font-bold px-2 py-0.5 rounded ${col.bgBadge}`}>
                     {columnJobs.length}
                   </span>
                 </div>
@@ -240,13 +262,13 @@ export const KanbanBoardScreen: React.FC = () => {
                     ))
                   ) : (
                     <div
-                      className={`h-32 border-2 border-dashed rounded-xl flex flex-col items-center justify-center p-4 text-center transition-colors ${
+                      className={`h-32 border-2 border-dashed rounded-lg flex flex-col items-center justify-center p-4 text-center transition-colors ${
                         isTarget
-                          ? 'border-blue-400/80 bg-blue-500/10 text-blue-300'
-                          : 'border-slate-800 text-slate-600'
+                          ? 'border-[#00E6C3] bg-[#0C4A42]/30 text-[#00E6C3]'
+                          : 'border-[#262E38] text-[#5C6773]'
                       }`}
                     >
-                      <span className="text-xs font-medium">
+                      <span className="text-xs font-mono">
                         {isTarget ? 'Drop here to update stage' : 'No jobs in this stage'}
                       </span>
                     </div>

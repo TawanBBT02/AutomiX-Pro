@@ -1,5 +1,9 @@
 export type Role = 'Service Advisor' | 'Technician' | 'Garage Owner';
 
+export type ThemeMode = 'dark' | 'light' | 'midnight';
+
+export type Language = 'th' | 'en';
+
 export type JobStage =
   | 'Received'
   | 'Quoting'

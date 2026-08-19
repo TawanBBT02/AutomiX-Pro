@@ -68,13 +68,13 @@ export const PrintInvoiceModal: React.FC = () => {
           <div className="flex justify-between items-start border-b border-slate-200 pb-6">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-blue-600 text-white font-black flex items-center justify-center text-base">
-                  AF
+                <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-blue-600 to-indigo-600 text-white font-black flex items-center justify-center text-sm shadow-sm">
+                  AX
                 </div>
-                <h1 className="text-xl font-black text-slate-900 tracking-tight">AutoFix Hub Garage</h1>
+                <h1 className="text-xl font-black text-slate-900 tracking-tight">AutomiX Pro Service & Garage</h1>
               </div>
               <p className="text-xs text-slate-500">
-                128/9 Garage Avenue, Rama IX, Bangkok 10310
+                128/9 Garage Avenue, Rama IX, Huai Khwang, Bangkok 10310
               </p>
               <p className="text-xs text-slate-500">Tel: +66 2 999 8888 • Tax ID: 0105566089888</p>
             </div>

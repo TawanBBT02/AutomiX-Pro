@@ -2,17 +2,13 @@ import React, { useState } from 'react';
 import { RepairOrder, JobStage } from '../../types';
 import { useShop } from '../../context/ShopContext';
 import {
-  Clock,
   User,
-  AlertTriangle,
   Boxes,
   CheckCircle2,
   MoreVertical,
   Camera,
-  DollarSign,
-  ArrowRight,
-  ShieldAlert,
 } from 'lucide-react';
+import { GaugeDial, GaugeStatus } from '../common/GaugeDial';
 
 interface JobCardProps {
   job: RepairOrder;
@@ -38,11 +34,29 @@ export const JobCard: React.FC<JobCardProps> = ({ job, onDragStart, onRequestClo
 
   // SLA Calculation
   const enteredAt = new Date(job.stageEnteredAt).getTime();
-  const currentTime = new Date('2026-08-18T23:34:40-07:00').getTime();
+  const currentTime = new Date('2026-08-19T00:15:00-07:00').getTime();
   const elapsedHours = Math.max(0, (currentTime - enteredAt) / (1000 * 60 * 60));
-  const remainingHours = job.slaHours - elapsedHours;
-  const isSlaBreached = elapsedHours > job.slaHours;
-  const isSlaWarning = remainingHours < 4 && !isSlaBreached;
+  const remainingHours = Math.max(0, job.slaHours - elapsedHours);
+  const percentage = Math.min(125, Math.round((elapsedHours / job.slaHours) * 100));
+  const isSlaBreached = elapsedHours > job.slaHours && job.stage !== 'Closed' && job.stage !== 'Completed';
+  const isSlaWarning = percentage >= 75 && !isSlaBreached;
+
+  let gaugeStatus: GaugeStatus = 'coolant';
+  let gaugeLabel = `${Math.round(remainingHours)}h`;
+
+  if (job.stage === 'Closed' || job.stage === 'Completed') {
+    gaugeStatus = 'success';
+    gaugeLabel = '✓';
+  } else if (isSlaBreached) {
+    gaugeStatus = 'danger';
+    gaugeLabel = 'SLA!';
+  } else if (isSlaWarning) {
+    gaugeStatus = 'volt';
+    gaugeLabel = `${remainingHours.toFixed(0)}h`;
+  } else {
+    gaugeStatus = 'coolant';
+    gaugeLabel = `${remainingHours.toFixed(0)}h`;
+  }
 
   // Pricing calculation
   const partsTotal = (job.lineItems?.parts || []).reduce((sum, p) => sum + p.qty * p.unitPrice, 0);
@@ -69,13 +83,15 @@ export const JobCard: React.FC<JobCardProps> = ({ job, onDragStart, onRequestClo
   };
 
   // Border accents based on stage
-  let borderClasses = 'border-slate-700/80 hover:border-slate-600 bg-slate-800/95';
+  let borderClasses = 'border-[#262E38] hover:border-[#3A4552] bg-[#12161D]';
   if (job.stage === 'Waiting for Parts') {
-    borderClasses = 'border-l-4 border-l-amber-500 border-slate-700/80 bg-slate-800/95 shadow-amber-950/20';
+    borderClasses = 'border-l-4 border-l-[#FFC53D] border-[#262E38] bg-[#12161D] shadow-[0_0_12px_rgba(255,197,61,0.1)]';
   } else if (job.stage === 'Completed') {
-    borderClasses = 'border-l-4 border-l-emerald-500 border-slate-700/80 bg-slate-800/95 shadow-emerald-950/20';
+    borderClasses = 'border-l-4 border-l-[#35D07F] border-[#262E38] bg-[#12161D] shadow-[0_0_12px_rgba(53,208,127,0.1)]';
   } else if (job.stage === 'In Progress') {
-    borderClasses = 'border-l-4 border-l-blue-500 border-slate-700/80 bg-slate-800/95 shadow-blue-950/20';
+    borderClasses = 'border-l-4 border-l-[#FF4E14] border-[#262E38] bg-[#12161D] shadow-[0_0_12px_rgba(255,78,20,0.1)]';
+  } else if (job.stage === 'Quoting') {
+    borderClasses = 'border-l-4 border-l-[#00E6C3] border-[#262E38] bg-[#12161D] shadow-[0_0_12px_rgba(0,230,195,0.1)]';
   }
 
   return (
@@ -83,7 +99,7 @@ export const JobCard: React.FC<JobCardProps> = ({ job, onDragStart, onRequestClo
       id={`job-card-${job.id}`}
       draggable
       onDragStart={(e) => onDragStart(e, job.id)}
-      className={`rounded-xl border p-3.5 shadow-md cursor-grab active:cursor-grabbing transition-all select-none group relative ${borderClasses}`}
+      className={`rounded-lg border p-3.5 shadow-md cursor-grab active:cursor-grabbing transition-all select-none group relative ${borderClasses}`}
     >
       {/* Top row: Vehicle Plate & Stage/Menu */}
       <div className="flex items-start justify-between gap-2 mb-2">
@@ -93,68 +109,79 @@ export const JobCard: React.FC<JobCardProps> = ({ job, onDragStart, onRequestClo
               e.stopPropagation();
               if (vehicle?.plate) openVehicleHistory(vehicle.plate);
             }}
-            className="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 hover:border-blue-500 text-xs font-mono font-bold text-slate-100 tracking-wide transition-colors"
+            className="px-2 py-0.5 rounded bg-[#0A0D12] border border-[#3A4552] hover:border-[#00E6C3] text-xs font-mono font-bold text-[#F3F5F7] tracking-wider transition-colors"
             title="Click to view full vehicle history"
           >
             {vehicle?.plate || 'NO PLATE'}
           </button>
-          <span className="text-[11px] font-medium text-slate-400">
+          <span className="text-[10px] font-mono text-[#9BA7B4]">
             #{job.id.replace('job_', '')}
           </span>
         </div>
 
-        {/* Action Menu for Accessibility & Quick Move */}
-        <div className="relative">
-          <button
-            id={`job-menu-btn-${job.id}`}
-            onClick={(e) => {
-              e.stopPropagation();
-              setIsMenuOpen(!isMenuOpen);
-            }}
-            className="p-1 text-slate-400 hover:text-slate-200 hover:bg-slate-700/60 rounded-md transition-colors"
-          >
-            <MoreVertical className="w-4 h-4" />
-          </button>
+        <div className="flex items-center gap-1.5">
+          {/* Mini Tachometer SLA Gauge */}
+          <GaugeDial
+            percentage={percentage}
+            label={gaugeLabel}
+            status={gaugeStatus}
+            size="sm"
+            showTicks={false}
+          />
 
-          {isMenuOpen && (
-            <div
-              id={`job-stage-menu-${job.id}`}
-              className="absolute right-0 top-6 w-48 bg-slate-800 border border-slate-700 rounded-xl shadow-2xl p-1.5 z-40 space-y-1"
+          {/* Action Menu for Accessibility & Quick Move */}
+          <div className="relative">
+            <button
+              id={`job-menu-btn-${job.id}`}
+              onClick={(e) => {
+                e.stopPropagation();
+                setIsMenuOpen(!isMenuOpen);
+              }}
+              className="p-1 text-[#9BA7B4] hover:text-[#F3F5F7] hover:bg-[#1A2029] rounded-md transition-colors"
             >
-              <div className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                Move Stage to:
-              </div>
-              {allStages.map((stg) => (
+              <MoreVertical className="w-4 h-4" />
+            </button>
+
+            {isMenuOpen && (
+              <div
+                id={`job-stage-menu-${job.id}`}
+                className="absolute right-0 top-6 w-48 bg-[#12161D] border border-[#262E38] rounded-lg shadow-2xl p-1.5 z-40 space-y-1"
+              >
+                <div className="px-2.5 py-1 text-[10px] font-mono font-bold uppercase tracking-wider text-[#9BA7B4] border-b border-[#262E38]">
+                  Move Stage to:
+                </div>
+                {allStages.map((stg) => (
+                  <button
+                    key={stg}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleStageSelect(stg);
+                    }}
+                    disabled={stg === job.stage}
+                    className={`w-full text-left px-2.5 py-1.5 rounded-md text-xs font-medium flex items-center justify-between transition-colors ${
+                      stg === job.stage
+                        ? 'bg-[#0C4A42] text-[#00E6C3] cursor-default font-bold'
+                        : 'text-[#9BA7B4] hover:text-[#F3F5F7] hover:bg-[#1A2029]'
+                    }`}
+                  >
+                    <span>{stg}</span>
+                    {stg === job.stage && <span className="text-[10px] font-mono">Current</span>}
+                  </button>
+                ))}
+                <div className="border-t border-[#262E38] my-1" />
                 <button
-                  key={stg}
                   onClick={(e) => {
                     e.stopPropagation();
-                    handleStageSelect(stg);
+                    setIsMenuOpen(false);
+                    openJobDetail(job.id, 'quote');
                   }}
-                  disabled={stg === job.stage}
-                  className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center justify-between transition-colors ${
-                    stg === job.stage
-                      ? 'bg-blue-600/20 text-blue-300 cursor-default'
-                      : 'text-slate-200 hover:bg-slate-700/70'
-                  }`}
+                  className="w-full text-left px-2.5 py-1.5 rounded-md text-xs font-mono font-bold text-[#FF4E14] hover:bg-[#7A2C10]/30"
                 >
-                  <span>{stg}</span>
-                  {stg === job.stage && <span className="text-[10px]">Current</span>}
+                  Build / Edit Quote →
                 </button>
-              ))}
-              <div className="border-t border-slate-700/80 my-1" />
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setIsMenuOpen(false);
-                  openJobDetail(job.id, 'quote');
-                }}
-                className="w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium text-blue-400 hover:bg-slate-700/70"
-              >
-                Build / Edit Quote
-              </button>
-            </div>
-          )}
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
@@ -163,20 +190,20 @@ export const JobCard: React.FC<JobCardProps> = ({ job, onDragStart, onRequestClo
         onClick={() => openJobDetail(job.id)}
         className="cursor-pointer"
       >
-        <div className="text-sm font-semibold text-slate-100 group-hover:text-blue-400 transition-colors line-clamp-1">
+        <div className="text-sm font-bold text-[#F3F5F7] group-hover:text-[#00E6C3] transition-colors line-clamp-1 font-display uppercase tracking-wide">
           {vehicle?.year} {vehicle?.make} {vehicle?.model}
         </div>
 
         {/* Customer & Phone */}
-        <div className="text-xs text-slate-400 mt-0.5 truncate flex items-center gap-1.5">
-          <User className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+        <div className="text-xs font-mono text-[#9BA7B4] mt-0.5 truncate flex items-center gap-1.5">
+          <User className="w-3.5 h-3.5 text-[#5C6773] shrink-0" />
           <span>{customer?.name || 'Customer'}</span>
-          <span className="text-slate-600">•</span>
+          <span className="text-[#5C6773]">•</span>
           <span>{customer?.phone}</span>
         </div>
 
         {/* Reported Issue Preview */}
-        <p className="text-xs text-slate-300 mt-2 line-clamp-2 bg-slate-900/40 p-2 rounded-lg border border-slate-800 leading-relaxed">
+        <p className="text-xs text-[#9BA7B4] mt-2 line-clamp-2 bg-[#0A0D12] p-2 rounded-md border border-[#262E38] leading-relaxed font-sans">
           {job.reportedIssue}
         </p>
 
@@ -187,9 +214,9 @@ export const JobCard: React.FC<JobCardProps> = ({ job, onDragStart, onRequestClo
               src={job.intakePhotos[0]}
               alt="Intake condition"
               referrerPolicy="no-referrer"
-              className="w-12 h-8 rounded-md object-cover border border-slate-700"
+              className="w-12 h-8 rounded object-cover border border-[#262E38]"
             />
-            <span className="text-[11px] text-slate-400 flex items-center gap-1">
+            <span className="text-[10px] font-mono text-[#9BA7B4] flex items-center gap-1">
               <Camera className="w-3.5 h-3.5" />
               {job.intakePhotos.length} condition photo{job.intakePhotos.length > 1 ? 's' : ''}
             </span>
@@ -198,21 +225,21 @@ export const JobCard: React.FC<JobCardProps> = ({ job, onDragStart, onRequestClo
 
         {/* Stage Specific Indicators */}
         {job.stage === 'Waiting for Parts' && (
-          <div className="mt-2.5 flex items-center gap-1.5 px-2 py-1 rounded bg-amber-500/10 border border-amber-500/30 text-amber-300 text-[11px] font-semibold">
+          <div className="mt-2.5 flex items-center gap-1.5 px-2 py-1 rounded bg-[#FFC53D]/10 border border-[#FFC53D]/30 text-[#FFC53D] text-[10px] font-mono font-bold">
             <Boxes className="w-3.5 h-3.5 shrink-0" />
-            <span>Flagged for Parts Procurement</span>
+            <span>FLAGGED: PARTS PROCUREMENT</span>
           </div>
         )}
 
         {job.stage === 'Completed' && (
-          <div className="mt-2.5 flex items-center gap-1.5 px-2 py-1 rounded bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-[11px] font-semibold">
+          <div className="mt-2.5 flex items-center gap-1.5 px-2 py-1 rounded bg-[#35D07F]/10 border border-[#35D07F]/30 text-[#35D07F] text-[10px] font-mono font-bold">
             <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-            <span>Ready for Customer Pickup</span>
+            <span>READY FOR CUSTOMER PICKUP</span>
           </div>
         )}
 
-        {/* Footer Meta: Assigned Tech + SLA Timer + Quote Total */}
-        <div className="mt-3 pt-2.5 border-t border-slate-700/60 flex items-center justify-between gap-2 text-xs">
+        {/* Footer Meta: Assigned Tech + Quote Total */}
+        <div className="mt-3 pt-2.5 border-t border-[#262E38] flex items-center justify-between gap-2 text-xs">
           {/* Tech avatar or name */}
           <div className="flex items-center gap-1.5 truncate">
             {tech?.avatarUrl ? (
@@ -220,14 +247,14 @@ export const JobCard: React.FC<JobCardProps> = ({ job, onDragStart, onRequestClo
                 src={tech.avatarUrl}
                 alt={tech.name}
                 referrerPolicy="no-referrer"
-                className="w-5 h-5 rounded-full object-cover border border-slate-600"
+                className="w-5 h-5 rounded-full object-cover border border-[#262E38]"
               />
             ) : (
-              <div className="w-5 h-5 rounded-full bg-slate-700 flex items-center justify-center text-[10px] text-slate-300">
+              <div className="w-5 h-5 rounded-full bg-[#1A2029] flex items-center justify-center text-[10px] font-mono text-[#9BA7B4]">
                 {tech?.name?.charAt(0) || 'T'}
               </div>
             )}
-            <span className="text-[11px] text-slate-300 truncate font-medium">
+            <span className="text-[11px] font-mono text-[#9BA7B4] truncate font-medium">
               {tech?.name?.split(' ')[0] || 'Unassigned'}
             </span>
           </div>
@@ -235,30 +262,9 @@ export const JobCard: React.FC<JobCardProps> = ({ job, onDragStart, onRequestClo
           <div className="flex items-center gap-2 shrink-0">
             {/* Quote Amount */}
             {grandTotal > 0 && (
-              <span className="text-[11px] font-bold text-slate-200">
+              <span className="text-[11px] font-mono font-bold text-[#00E6C3]">
                 ฿{grandTotal.toLocaleString('en-US', { maximumFractionDigits: 0 })}
               </span>
-            )}
-
-            {/* SLA Timer Chip */}
-            {job.stage !== 'Closed' && (
-              <div
-                className={`flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold tracking-tight ${
-                  isSlaBreached
-                    ? 'bg-rose-500/20 text-rose-300 border border-rose-500/30'
-                    : isSlaWarning
-                    ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
-                    : 'bg-slate-700 text-slate-300'
-                }`}
-                title={`Target SLA: ${job.slaHours}h • Time in stage: ${elapsedHours.toFixed(1)}h`}
-              >
-                <Clock className="w-3 h-3 shrink-0" />
-                <span>
-                  {isSlaBreached
-                    ? `+${(elapsedHours - job.slaHours).toFixed(0)}h late`
-                    : `${remainingHours.toFixed(0)}h left`}
-                </span>
-              </div>
             )}
           </div>
         </div>

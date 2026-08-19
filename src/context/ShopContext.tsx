@@ -1,6 +1,8 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import {
   Role,
+  ThemeMode,
+  Language,
   JobStage,
   Customer,
   Vehicle,
@@ -12,6 +14,7 @@ import {
   ToastMessage,
   PaymentStatus,
 } from '../types';
+import { TRANSLATIONS } from '../i18n/translations';
 import {
   INITIAL_CUSTOMERS,
   INITIAL_VEHICLES,
@@ -32,11 +35,18 @@ export type ScreenType =
   | 'reports';
 
 interface ShopContextType {
-  // Navigation & Role
+  // Navigation, Role, Theme & Language
   currentScreen: ScreenType;
   setCurrentScreen: (screen: ScreenType) => void;
   currentRole: Role;
   setCurrentRole: (role: Role) => void;
+  theme: ThemeMode;
+  setTheme: (theme: ThemeMode) => void;
+  toggleTheme: () => void;
+  language: Language;
+  setLanguage: (lang: Language) => void;
+  toggleLanguage: () => void;
+  t: (typeof TRANSLATIONS)['th'];
 
   // Core Data
   customers: Customer[];
@@ -106,9 +116,50 @@ const ShopContext = createContext<ShopContextType | undefined>(undefined);
 const LOCAL_STORAGE_PREFIX = 'autofix_hub_';
 
 export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  // Navigation & Role
+  // Navigation, Role, Theme & Language
   const [currentScreen, setCurrentScreen] = useState<ScreenType>('dashboard');
   const [currentRole, setCurrentRole] = useState<Role>('Service Advisor');
+  const [theme, setThemeState] = useState<ThemeMode>(() => {
+    const saved = localStorage.getItem(`${LOCAL_STORAGE_PREFIX}theme`);
+    return (saved === 'light' || saved === 'midnight' || saved === 'dark') ? (saved as ThemeMode) : 'dark';
+  });
+  const [language, setLanguageState] = useState<Language>(() => {
+    const saved = localStorage.getItem(`${LOCAL_STORAGE_PREFIX}language`);
+    return (saved === 'en' || saved === 'th') ? (saved as Language) : 'th';
+  });
+
+  const t = TRANSLATIONS[language] || TRANSLATIONS.th;
+
+  const setLanguage = (newLang: Language) => {
+    setLanguageState(newLang);
+    localStorage.setItem(`${LOCAL_STORAGE_PREFIX}language`, newLang);
+    document.documentElement.lang = newLang;
+    addToast(newLang === 'th' ? 'เปลี่ยนภาษาเป็น: ภาษาไทย (TH)' : 'Language switched to: English (EN)', 'info');
+  };
+
+  const toggleLanguage = () => {
+    setLanguage(language === 'th' ? 'en' : 'th');
+  };
+
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
+
+  const setTheme = (newTheme: ThemeMode) => {
+    setThemeState(newTheme);
+    localStorage.setItem(`${LOCAL_STORAGE_PREFIX}theme`, newTheme);
+    document.documentElement.setAttribute('data-theme', newTheme);
+  };
+
+  const toggleTheme = () => {
+    const nextTheme: ThemeMode = theme === 'dark' ? 'light' : theme === 'light' ? 'midnight' : 'dark';
+    setTheme(nextTheme);
+    addToast(`Theme switched to ${nextTheme.charAt(0).toUpperCase() + nextTheme.slice(1)} Mode`, 'info');
+  };
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+  }, [theme]);
 
   // Core Data with localStorage initialization
   const [customers, setCustomers] = useState<Customer[]>(() => {
@@ -578,6 +629,13 @@ export const ShopProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         setCurrentScreen,
         currentRole,
         setCurrentRole,
+        theme,
+        setTheme,
+        toggleTheme,
+        language,
+        setLanguage,
+        toggleLanguage,
+        t,
         customers,
         vehicles,
         technicians,

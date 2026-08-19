@@ -20,6 +20,7 @@ import {
   MessageSquare,
   Sparkles,
   ExternalLink,
+  Flame,
 } from 'lucide-react';
 
 export const JobDetailModal: React.FC = () => {
@@ -193,28 +194,29 @@ export const JobDetailModal: React.FC = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/85 backdrop-blur-sm animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#0A0D12]/85 backdrop-blur-sm animate-in fade-in duration-200">
       <div
         id="job-detail-modal"
-        className="w-full max-w-4xl bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]"
+        className="w-full max-w-4xl bg-[#12161D] border border-[#262E38] rounded-xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]"
       >
         {/* Header with Title, Plate, Stage Dropdown, Close */}
-        <div className="p-5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-4 shrink-0 bg-slate-900/90">
+        <div className="p-5 border-b border-[#262E38] flex flex-wrap items-center justify-between gap-4 shrink-0 bg-[#1A2029]">
           <div className="flex items-center gap-3">
             <button
               onClick={() => {
                 if (vehicle?.plate) openVehicleHistory(vehicle.plate);
               }}
-              className="px-3 py-1 rounded-lg bg-slate-800 border border-slate-700 hover:border-blue-500 font-mono font-bold text-slate-100 text-sm tracking-wider flex items-center gap-1.5 transition-colors group"
+              className="px-3 py-1 rounded bg-[#0A0D12] border border-[#3A4552] hover:border-[#00E6C3] font-mono font-bold text-[#F3F5F7] text-sm tracking-wider flex items-center gap-1.5 transition-colors group"
+              title="Click to view full vehicle history"
             >
               <span>{vehicle?.plate || 'NO PLATE'}</span>
-              <ExternalLink className="w-3.5 h-3.5 text-blue-400 group-hover:translate-x-0.5 transition-transform" />
+              <ExternalLink className="w-3.5 h-3.5 text-[#00E6C3] group-hover:translate-x-0.5 transition-transform" />
             </button>
             <div>
-              <h2 className="text-base font-bold text-slate-100 flex items-center gap-2">
+              <h2 className="text-base font-bold text-[#F3F5F7] font-display uppercase tracking-wide flex items-center gap-2">
                 Order #{job.id.replace('job_', '')} • {vehicle?.year} {vehicle?.make} {vehicle?.model}
               </h2>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs font-mono text-[#9BA7B4]">
                 Customer: {customer?.name} ({customer?.phone})
               </p>
             </div>
@@ -222,16 +224,16 @@ export const JobDetailModal: React.FC = () => {
 
           <div className="flex items-center gap-2.5">
             {/* Quick Stage Move Dropdown */}
-            <div className="flex items-center gap-1.5 bg-slate-800 border border-slate-700 rounded-xl px-3 py-1.5 text-xs">
-              <span className="text-slate-400">Stage:</span>
+            <div className="flex items-center gap-1.5 bg-[#12161D] border border-[#262E38] rounded-lg px-3 py-1.5 text-xs font-mono">
+              <span className="text-[#9BA7B4]">STAGE:</span>
               <select
                 id="job-detail-stage-select"
                 value={job.stage}
                 onChange={(e) => moveJobStage(job.id, e.target.value as JobStage)}
-                className="bg-transparent text-slate-100 font-bold focus:outline-none cursor-pointer"
+                className="bg-transparent text-[#00E6C3] font-bold focus:outline-none cursor-pointer"
               >
                 {allStages.map((s) => (
-                  <option key={s} value={s} className="bg-slate-800 text-slate-100">
+                  <option key={s} value={s} className="bg-[#12161D] text-[#F3F5F7]">
                     {s}
                   </option>
                 ))}
@@ -241,7 +243,7 @@ export const JobDetailModal: React.FC = () => {
             <button
               id="close-job-detail-modal-btn"
               onClick={closeJobDetail}
-              className="p-1.5 text-slate-400 hover:text-slate-200 hover:bg-slate-800 rounded-lg transition-colors"
+              className="p-1.5 text-[#9BA7B4] hover:text-[#F3F5F7] hover:bg-[#20272F] rounded-md transition-colors"
             >
               <X className="w-5 h-5" />
             </button>
@@ -249,14 +251,14 @@ export const JobDetailModal: React.FC = () => {
         </div>
 
         {/* Tab Navigation */}
-        <div className="px-6 border-b border-slate-800 bg-slate-950/40 flex items-center gap-6 text-sm font-semibold shrink-0">
+        <div className="px-6 border-b border-[#262E38] bg-[#0A0D12] flex items-center gap-6 text-xs font-mono font-bold shrink-0">
           <button
             id="tab-intake-btn"
             onClick={() => setActiveTab('intake')}
-            className={`py-3 flex items-center gap-2 border-b-2 transition-colors ${
+            className={`py-3 flex items-center gap-2 border-b-2 uppercase tracking-wider transition-colors ${
               activeTab === 'intake'
-                ? 'border-blue-500 text-blue-400'
-                : 'border-transparent text-slate-400 hover:text-slate-200'
+                ? 'border-[#00E6C3] text-[#00E6C3]'
+                : 'border-transparent text-[#9BA7B4] hover:text-[#F3F5F7]'
             }`}
           >
             <Car className="w-4 h-4" />
@@ -266,23 +268,23 @@ export const JobDetailModal: React.FC = () => {
           <button
             id="tab-quote-btn"
             onClick={() => setActiveTab('quote')}
-            className={`py-3 flex items-center gap-2 border-b-2 transition-colors ${
+            className={`py-3 flex items-center gap-2 border-b-2 uppercase tracking-wider transition-colors ${
               activeTab === 'quote'
-                ? 'border-blue-500 text-blue-400'
-                : 'border-transparent text-slate-400 hover:text-slate-200'
+                ? 'border-[#FF4E14] text-[#FF4E14]'
+                : 'border-transparent text-[#9BA7B4] hover:text-[#F3F5F7]'
             }`}
           >
             <Receipt className="w-4 h-4" />
-            <span>Quote / Parts & Labor ({parts.length + labor.length})</span>
+            <span>Parts & Labor ({parts.length + labor.length})</span>
           </button>
 
           <button
             id="tab-history-btn"
             onClick={() => setActiveTab('history')}
-            className={`py-3 flex items-center gap-2 border-b-2 transition-colors ${
+            className={`py-3 flex items-center gap-2 border-b-2 uppercase tracking-wider transition-colors ${
               activeTab === 'history'
-                ? 'border-blue-500 text-blue-400'
-                : 'border-transparent text-slate-400 hover:text-slate-200'
+                ? 'border-[#35D07F] text-[#35D07F]'
+                : 'border-transparent text-[#9BA7B4] hover:text-[#F3F5F7]'
             }`}
           >
             <MessageSquare className="w-4 h-4" />
@@ -297,50 +299,50 @@ export const JobDetailModal: React.FC = () => {
             <div className="space-y-6">
               {/* Customer & Vehicle Snapshot Cards */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="p-4 rounded-xl bg-slate-800/60 border border-slate-700/60 space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+                <div className="p-4 rounded-lg bg-[#1A2029] border border-[#262E38] space-y-2">
+                  <div className="flex items-center justify-between border-b border-[#262E38] pb-2">
+                    <span className="text-[10px] font-mono font-bold text-[#9BA7B4] uppercase tracking-wider">
                       Customer Profile
                     </span>
                     <button
                       onClick={() => {
                         if (vehicle?.plate) openVehicleHistory(vehicle.plate);
                       }}
-                      className="text-xs text-blue-400 hover:underline"
+                      className="text-xs font-mono font-bold text-[#00E6C3] hover:underline"
                     >
-                      View History Timeline →
+                      History Timeline →
                     </button>
                   </div>
-                  <div className="text-sm font-bold text-slate-100">{customer?.name}</div>
-                  <div className="text-xs text-slate-300">Phone: {customer?.phone}</div>
-                  <div className="text-xs text-slate-300">Email: {customer?.email}</div>
+                  <div className="text-sm font-bold text-[#F3F5F7] font-display">{customer?.name}</div>
+                  <div className="text-xs font-mono text-[#9BA7B4]">Phone: {customer?.phone}</div>
+                  <div className="text-xs font-mono text-[#9BA7B4]">Email: {customer?.email}</div>
                   {customer?.notes && (
-                    <div className="text-xs text-slate-400 italic bg-slate-900/50 p-2 rounded-lg mt-2">
+                    <div className="text-xs font-mono text-[#9BA7B4] italic bg-[#12161D] p-2 rounded mt-2 border border-[#262E38]">
                       "{customer.notes}"
                     </div>
                   )}
                 </div>
 
-                <div className="p-4 rounded-xl bg-slate-800/60 border border-slate-700/60 space-y-2">
-                  <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block">
+                <div className="p-4 rounded-lg bg-[#1A2029] border border-[#262E38] space-y-2">
+                  <span className="text-[10px] font-mono font-bold text-[#9BA7B4] uppercase tracking-wider block border-b border-[#262E38] pb-2">
                     Vehicle Specifications & Fuel
                   </span>
-                  <div className="grid grid-cols-2 gap-2 text-xs">
+                  <div className="grid grid-cols-2 gap-2 text-xs font-mono">
                     <div>
-                      <span className="text-slate-400 block">Make/Model:</span>
-                      <span className="font-semibold text-slate-200">{vehicle?.year} {vehicle?.make} {vehicle?.model}</span>
+                      <span className="text-[#9BA7B4] block text-[10px]">Make / Model:</span>
+                      <span className="font-bold text-[#F3F5F7]">{vehicle?.year} {vehicle?.make} {vehicle?.model}</span>
                     </div>
                     <div>
-                      <span className="text-slate-400 block">Odometer at Intake:</span>
-                      <span className="font-mono font-semibold text-slate-200">{job.mileageAtIntake.toLocaleString()} km</span>
+                      <span className="text-[#9BA7B4] block text-[10px]">Odometer at Intake:</span>
+                      <span className="font-bold text-[#00E6C3]">{job.mileageAtIntake.toLocaleString()} KM</span>
                     </div>
                     <div>
-                      <span className="text-slate-400 block">Color / VIN:</span>
-                      <span className="text-slate-200">{vehicle?.color} • {vehicle?.vin ? vehicle.vin.substring(0, 8) + '...' : 'N/A'}</span>
+                      <span className="text-[#9BA7B4] block text-[10px]">Color / VIN:</span>
+                      <span className="text-[#F3F5F7]">{vehicle?.color} • {vehicle?.vin ? vehicle.vin.substring(0, 8) + '...' : 'N/A'}</span>
                     </div>
                     <div>
-                      <span className="text-slate-400 block">Fuel Tank Level:</span>
-                      <span className="px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 font-bold border border-blue-500/30">
+                      <span className="text-[#9BA7B4] block text-[10px]">Fuel Tank Level:</span>
+                      <span className="px-2 py-0.5 rounded bg-[#0C4A42] text-[#00E6C3] font-bold border border-[#00E6C3]/40">
                         {job.fuelLevel} Tank
                       </span>
                     </div>
@@ -351,16 +353,16 @@ export const JobDetailModal: React.FC = () => {
               {/* Reported Issue & Diagnosis */}
               <div className="space-y-3">
                 <div>
-                  <label className="text-xs font-bold text-slate-300 uppercase tracking-wider block mb-1">
+                  <label className="text-[10px] font-mono font-bold text-[#9BA7B4] uppercase tracking-wider block mb-1">
                     Customer Reported Symptoms
                   </label>
-                  <div className="p-3.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-slate-200 leading-relaxed">
+                  <div className="p-3.5 rounded-lg bg-[#1A2029] border border-[#262E38] text-xs text-[#F3F5F7] leading-relaxed font-sans">
                     {job.reportedIssue}
                   </div>
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold text-slate-300 uppercase tracking-wider block mb-1">
+                  <label className="text-[10px] font-mono font-bold text-[#9BA7B4] uppercase tracking-wider block mb-1">
                     Technician Diagnostic Findings
                   </label>
                   <textarea
@@ -368,21 +370,21 @@ export const JobDetailModal: React.FC = () => {
                     value={job.diagnosis || ''}
                     onChange={(e) => updateJob(job.id, { diagnosis: e.target.value })}
                     placeholder="Enter diagnostic scan results, caliper wear measurements, voltage readings..."
-                    className="w-full bg-slate-800 border border-slate-700 text-slate-200 text-sm rounded-xl p-3 focus:ring-2 focus:ring-blue-500"
+                    className="w-full bg-[#1A2029] border border-[#262E38] text-[#F3F5F7] placeholder-[#5C6773] text-xs rounded-lg p-3 font-sans focus:outline-none focus:border-[#00E6C3]"
                   />
                 </div>
               </div>
 
               {/* Technician & Priority Settings */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 rounded-xl bg-slate-800/40 border border-slate-700/60">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 rounded-lg bg-[#1A2029] border border-[#262E38]">
                 <div>
-                  <label className="text-xs font-semibold text-slate-400 block mb-1">
+                  <label className="text-[10px] font-mono font-bold text-[#9BA7B4] uppercase block mb-1">
                     Lead Technician
                   </label>
                   <select
                     value={job.assignedTechId}
                     onChange={(e) => updateJob(job.id, { assignedTechId: e.target.value })}
-                    className="w-full bg-slate-900 border border-slate-700 text-slate-200 text-xs rounded-lg p-2"
+                    className="w-full bg-[#12161D] border border-[#262E38] text-[#F3F5F7] text-xs font-mono rounded-lg p-2 focus:outline-none focus:border-[#00E6C3]"
                   >
                     {technicians.map((t) => (
                       <option key={t.id} value={t.id}>
@@ -393,30 +395,30 @@ export const JobDetailModal: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="text-xs font-semibold text-slate-400 block mb-1">
+                  <label className="text-[10px] font-mono font-bold text-[#9BA7B4] uppercase block mb-1">
                     Priority Level
                   </label>
                   <select
                     value={job.priority}
                     onChange={(e) => updateJob(job.id, { priority: e.target.value as any })}
-                    className="w-full bg-slate-900 border border-slate-700 text-slate-200 text-xs rounded-lg p-2"
+                    className="w-full bg-[#12161D] border border-[#262E38] text-[#F3F5F7] text-xs font-mono rounded-lg p-2 focus:outline-none focus:border-[#00E6C3]"
                   >
                     <option value="Low">Low</option>
                     <option value="Normal">Normal</option>
-                    <option value="High">High</option>
-                    <option value="Urgent">Urgent</option>
+                    <option value="High">High (Rush)</option>
+                    <option value="Urgent">Urgent (Express)</option>
                   </select>
                 </div>
 
                 <div>
-                  <label className="text-xs font-semibold text-slate-400 block mb-1">
+                  <label className="text-[10px] font-mono font-bold text-[#9BA7B4] uppercase block mb-1">
                     SLA Target (Hours)
                   </label>
                   <input
                     type="number"
                     value={job.slaHours}
                     onChange={(e) => updateJob(job.id, { slaHours: Number(e.target.value) })}
-                    className="w-full bg-slate-900 border border-slate-700 text-slate-200 text-xs font-mono rounded-lg p-2"
+                    className="w-full bg-[#12161D] border border-[#262E38] text-[#F3F5F7] text-xs font-mono rounded-lg p-2 focus:outline-none focus:border-[#00E6C3]"
                   />
                 </div>
               </div>
@@ -427,24 +429,24 @@ export const JobDetailModal: React.FC = () => {
           {activeTab === 'quote' && (
             <div className="space-y-6">
               {/* Quote Status Header */}
-              <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-800/80 border border-slate-700">
+              <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-lg bg-[#1A2029] border border-[#262E38]">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-semibold text-slate-400">Quote Approval Status:</span>
+                  <span className="text-xs font-mono font-bold text-[#9BA7B4] uppercase">Quote Approval:</span>
                   <select
                     value={job.quoteStatus}
                     onChange={(e) => updateJob(job.id, { quoteStatus: e.target.value as QuoteStatus })}
-                    className={`text-xs font-bold px-2.5 py-1 rounded-lg border focus:outline-none ${
+                    className={`text-xs font-mono font-bold px-2.5 py-1 rounded-md border focus:outline-none ${
                       job.quoteStatus === 'Approved'
-                        ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30'
+                        ? 'bg-[#35D07F]/20 text-[#35D07F] border-[#35D07F]/40'
                         : job.quoteStatus === 'Sent'
-                        ? 'bg-blue-500/20 text-blue-300 border-blue-500/30'
-                        : 'bg-slate-700 text-slate-300 border-slate-600'
+                        ? 'bg-[#00E6C3]/20 text-[#00E6C3] border-[#00E6C3]/40'
+                        : 'bg-[#12161D] text-[#9BA7B4] border-[#262E38]'
                     }`}
                   >
-                    <option value="Draft">Draft</option>
-                    <option value="Sent">Sent to Customer</option>
-                    <option value="Approved">Customer Approved</option>
-                    <option value="Declined">Declined</option>
+                    <option value="Draft" className="bg-[#12161D] text-[#F3F5F7]">Draft</option>
+                    <option value="Sent" className="bg-[#12161D] text-[#F3F5F7]">Sent to Customer</option>
+                    <option value="Approved" className="bg-[#12161D] text-[#F3F5F7]">Customer Approved</option>
+                    <option value="Declined" className="bg-[#12161D] text-[#F3F5F7]">Declined</option>
                   </select>
                 </div>
 
@@ -454,7 +456,7 @@ export const JobDetailModal: React.FC = () => {
                       updateJob(job.id, { quoteStatus: 'Sent' });
                       addToast(`Quotation sent to ${customer?.name} via SMS/Email!`, 'success');
                     }}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white transition-colors"
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-display font-bold uppercase tracking-wider bg-[#00E6C3] hover:bg-[#00c9aa] text-black transition-colors"
                   >
                     <Send className="w-3.5 h-3.5" />
                     <span>Send Estimate</span>
@@ -462,18 +464,18 @@ export const JobDetailModal: React.FC = () => {
 
                   <button
                     onClick={() => openPrintInvoice(job.id)}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-700 hover:bg-slate-600 text-slate-200 transition-colors"
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-mono font-bold bg-[#12161D] hover:bg-[#20272F] text-[#F3F5F7] border border-[#262E38] transition-colors"
                   >
                     <Printer className="w-3.5 h-3.5" />
-                    <span>Print Invoice</span>
+                    <span>Print PDF Invoice</span>
                   </button>
                 </div>
               </div>
 
               {/* Line Items Table */}
-              <div className="border border-slate-700 rounded-xl overflow-hidden bg-slate-900/60">
+              <div className="border border-[#262E38] rounded-lg overflow-hidden bg-[#1A2029]/80">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-slate-800/80 text-slate-400 font-semibold border-b border-slate-700">
+                  <thead className="bg-[#12161D] text-[#9BA7B4] font-mono font-bold uppercase tracking-wider border-b border-[#262E38]">
                     <tr>
                       <th className="p-3">Type</th>
                       <th className="p-3">Item Description</th>
@@ -483,20 +485,22 @@ export const JobDetailModal: React.FC = () => {
                       <th className="p-3 text-center w-10"></th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-800 text-slate-200">
+                  <tbody className="divide-y divide-[#262E38] text-[#F3F5F7]">
                     {/* Parts */}
                     {parts.map((p) => {
                       const partObj = inventory.find((inv) => inv.id === p.partId);
                       return (
-                        <tr key={p.partId} className="hover:bg-slate-800/40">
+                        <tr key={p.partId} className="hover:bg-[#20272F]/50 transition-colors">
                           <td className="p-3">
-                            <span className="px-2 py-0.5 rounded bg-blue-500/10 text-blue-400 font-semibold border border-blue-500/20">
-                              Part
+                            <span className="px-2 py-0.5 rounded bg-[#0C4A42] text-[#00E6C3] font-mono font-bold border border-[#00E6C3]/30 text-[10px]">
+                              PART
                             </span>
                           </td>
                           <td className="p-3 font-medium">
-                            {p.partName || partObj?.name}
-                            <span className="block text-[11px] text-slate-400">
+                            <span className="font-display font-bold text-sm text-[#F3F5F7] block">
+                              {p.partName || partObj?.name}
+                            </span>
+                            <span className="text-[11px] font-mono text-[#9BA7B4]">
                               Bin: {partObj?.binLocation || 'N/A'} • Stock: {partObj?.quantity ?? '?'} left
                             </span>
                           </td>
@@ -506,17 +510,17 @@ export const JobDetailModal: React.FC = () => {
                               min={1}
                               value={p.qty}
                               onChange={(e) => handleUpdatePartQty(p.partId, Number(e.target.value))}
-                              className="w-14 bg-slate-950 border border-slate-700 rounded px-1.5 py-0.5 text-center font-mono"
+                              className="w-14 bg-[#12161D] border border-[#262E38] rounded px-1.5 py-0.5 text-center font-mono text-[#F3F5F7]"
                             />
                           </td>
                           <td className="p-3 text-right font-mono">฿{p.unitPrice.toLocaleString()}</td>
-                          <td className="p-3 text-right font-mono font-bold">
+                          <td className="p-3 text-right font-mono font-bold text-[#00E6C3]">
                             ฿{(p.qty * p.unitPrice).toLocaleString()}
                           </td>
                           <td className="p-3 text-center">
                             <button
                               onClick={() => handleRemovePart(p.partId)}
-                              className="text-slate-500 hover:text-rose-400 p-1"
+                              className="text-[#5C6773] hover:text-[#FF3B4E] p-1 transition-colors"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
@@ -527,22 +531,22 @@ export const JobDetailModal: React.FC = () => {
 
                     {/* Labor */}
                     {labor.map((l) => (
-                      <tr key={l.id} className="hover:bg-slate-800/40">
+                      <tr key={l.id} className="hover:bg-[#20272F]/50 transition-colors">
                         <td className="p-3">
-                          <span className="px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-400 font-semibold border border-indigo-500/20">
-                            Labor
+                          <span className="px-2 py-0.5 rounded bg-[#7A2C10]/60 text-[#FF4E14] font-mono font-bold border border-[#FF4E14]/30 text-[10px]">
+                            LABOR
                           </span>
                         </td>
-                        <td className="p-3 font-medium">{l.description}</td>
+                        <td className="p-3 font-medium font-sans">{l.description}</td>
                         <td className="p-3 text-center font-mono">{l.hours} hr</td>
                         <td className="p-3 text-right font-mono">฿{l.rate}/hr</td>
-                        <td className="p-3 text-right font-mono font-bold">
+                        <td className="p-3 text-right font-mono font-bold text-[#FF4E14]">
                           ฿{(l.hours * l.rate).toLocaleString()}
                         </td>
                         <td className="p-3 text-center">
                           <button
                             onClick={() => handleRemoveLabor(l.id)}
-                            className="text-slate-500 hover:text-rose-400 p-1"
+                            className="text-[#5C6773] hover:text-[#FF3B4E] p-1 transition-colors"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -552,7 +556,7 @@ export const JobDetailModal: React.FC = () => {
 
                     {parts.length === 0 && labor.length === 0 && (
                       <tr>
-                        <td colSpan={6} className="p-6 text-center text-slate-400">
+                        <td colSpan={6} className="p-6 text-center text-[#9BA7B4] font-mono text-xs">
                           No line items added yet. Use the controls below to add inventory parts or labor.
                         </td>
                       </tr>
@@ -564,20 +568,20 @@ export const JobDetailModal: React.FC = () => {
               {/* Add Line Items Section */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {/* Add Part from Inventory */}
-                <div className="p-4 rounded-xl bg-slate-800/60 border border-slate-700/60 space-y-3">
-                  <span className="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
-                    <Boxes className="w-4 h-4 text-blue-400" />
+                <div className="p-4 rounded-lg bg-[#1A2029] border border-[#262E38] space-y-3">
+                  <span className="text-xs font-mono font-bold text-[#00E6C3] uppercase tracking-wider flex items-center gap-1.5">
+                    <Boxes className="w-4 h-4" />
                     Add Part from Inventory
                   </span>
                   <div className="flex gap-2">
                     <select
                       value={selectedPartToAdd}
                       onChange={(e) => setSelectedPartToAdd(e.target.value)}
-                      className="flex-1 bg-slate-900 border border-slate-700 text-slate-200 text-xs rounded-xl p-2.5 focus:ring-2 focus:ring-blue-500"
+                      className="flex-1 bg-[#12161D] border border-[#262E38] text-[#F3F5F7] text-xs font-mono rounded-lg p-2.5 focus:outline-none focus:border-[#00E6C3]"
                     >
                       <option value="">Select inventory part...</option>
                       {inventory.map((inv) => (
-                        <option key={inv.id} value={inv.id} disabled={inv.quantity === 0}>
+                        <option key={inv.id} value={inv.id} disabled={inv.quantity === 0} className="bg-[#12161D]">
                           {inv.name} (฿{inv.retail}) — {inv.quantity} in stock
                         </option>
                       ))}
@@ -585,7 +589,7 @@ export const JobDetailModal: React.FC = () => {
                     <button
                       onClick={handleAddPart}
                       disabled={!selectedPartToAdd}
-                      className="px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-500 disabled:opacity-40 text-white transition-all"
+                      className="px-3.5 py-2 rounded-lg text-xs font-display font-bold uppercase tracking-wider bg-[#00E6C3] hover:bg-[#00c9aa] disabled:opacity-40 text-black transition-all"
                     >
                       + Add
                     </button>
@@ -593,9 +597,9 @@ export const JobDetailModal: React.FC = () => {
                 </div>
 
                 {/* Add Labor Operation */}
-                <div className="p-4 rounded-xl bg-slate-800/60 border border-slate-700/60 space-y-3">
-                  <span className="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
-                    <Wrench className="w-4 h-4 text-indigo-400" />
+                <div className="p-4 rounded-lg bg-[#1A2029] border border-[#262E38] space-y-3">
+                  <span className="text-xs font-mono font-bold text-[#FF4E14] uppercase tracking-wider flex items-center gap-1.5">
+                    <Wrench className="w-4 h-4" />
                     Add Labor Operation
                   </span>
                   <div className="space-y-2">
@@ -604,32 +608,32 @@ export const JobDetailModal: React.FC = () => {
                       value={newLaborDesc}
                       onChange={(e) => setNewLaborDesc(e.target.value)}
                       placeholder="e.g. Brake pad replacement & rotor turn"
-                      className="w-full bg-slate-900 border border-slate-700 text-slate-200 text-xs rounded-xl p-2.5"
+                      className="w-full bg-[#12161D] border border-[#262E38] text-[#F3F5F7] placeholder-[#5C6773] text-xs font-sans rounded-lg p-2.5 focus:outline-none focus:border-[#FF4E14]"
                     />
                     <div className="flex gap-2">
-                      <div className="flex items-center gap-1 bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1 text-xs">
-                        <span className="text-slate-400">Hours:</span>
+                      <div className="flex items-center gap-1 bg-[#12161D] border border-[#262E38] rounded-lg px-2.5 py-1 text-xs">
+                        <span className="text-[#9BA7B4] font-mono">Hours:</span>
                         <input
                           type="number"
                           step={0.5}
                           value={newLaborHours}
                           onChange={(e) => setNewLaborHours(Number(e.target.value))}
-                          className="w-12 bg-transparent text-slate-100 font-mono font-bold"
+                          className="w-12 bg-transparent text-[#F3F5F7] font-mono font-bold focus:outline-none"
                         />
                       </div>
-                      <div className="flex items-center gap-1 bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1 text-xs">
-                        <span className="text-slate-400">Rate: ฿</span>
+                      <div className="flex items-center gap-1 bg-[#12161D] border border-[#262E38] rounded-lg px-2.5 py-1 text-xs">
+                        <span className="text-[#9BA7B4] font-mono">Rate: ฿</span>
                         <input
                           type="number"
                           value={newLaborRate}
                           onChange={(e) => setNewLaborRate(Number(e.target.value))}
-                          className="w-16 bg-transparent text-slate-100 font-mono font-bold"
+                          className="w-16 bg-transparent text-[#F3F5F7] font-mono font-bold focus:outline-none"
                         />
                       </div>
                       <button
                         onClick={handleAddLabor}
                         disabled={!newLaborDesc.trim()}
-                        className="flex-1 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 text-white transition-all"
+                        className="flex-1 py-2 rounded-lg text-xs font-display font-bold uppercase tracking-wider bg-[#FF4E14] hover:bg-[#ff6533] disabled:opacity-40 text-white transition-all"
                       >
                         + Add Labor
                       </button>
@@ -639,18 +643,18 @@ export const JobDetailModal: React.FC = () => {
               </div>
 
               {/* Quotation Summary Totals Card */}
-              <div className="p-4 rounded-xl bg-slate-800 border border-slate-700 flex flex-col sm:flex-row items-center justify-between gap-4">
-                <div className="text-xs text-slate-400 space-y-1">
-                  <div>Parts Subtotal: <span className="text-slate-200 font-mono font-semibold">฿{partsSubtotal.toLocaleString()}</span></div>
-                  <div>Labor Subtotal: <span className="text-slate-200 font-mono font-semibold">฿{laborSubtotal.toLocaleString()}</span></div>
-                  <div>VAT 7%: <span className="text-slate-200 font-mono font-semibold">฿{tax.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></div>
+              <div className="p-4 rounded-lg bg-[#1A2029] border border-[#262E38] flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div className="text-xs font-mono text-[#9BA7B4] space-y-1">
+                  <div>Parts Subtotal: <span className="text-[#F3F5F7] font-bold">฿{partsSubtotal.toLocaleString()}</span></div>
+                  <div>Labor Subtotal: <span className="text-[#F3F5F7] font-bold">฿{laborSubtotal.toLocaleString()}</span></div>
+                  <div>VAT 7%: <span className="text-[#F3F5F7] font-bold">฿{tax.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></div>
                 </div>
 
                 <div className="text-right">
-                  <span className="text-xs uppercase tracking-wider text-slate-400 font-bold block">
-                    Estimated Total
+                  <span className="text-[11px] uppercase tracking-wider text-[#9BA7B4] font-mono font-bold block">
+                    Estimated Grand Total
                   </span>
-                  <span className="text-2xl font-black text-emerald-400 font-mono">
+                  <span className="text-3xl font-black text-[#00E6C3] font-display">
                     ฿{grandTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </span>
                 </div>
@@ -663,19 +667,19 @@ export const JobDetailModal: React.FC = () => {
             <div className="space-y-6">
               {/* Intake Photos Preview Gallery */}
               <div>
-                <label className="text-xs font-bold text-slate-300 uppercase tracking-wider block mb-2">
+                <label className="text-xs font-mono font-bold text-[#9BA7B4] uppercase tracking-wider block mb-2">
                   Intake Condition Photos ({job.intakePhotos?.length || 0})
                 </label>
                 {job.intakePhotos && job.intakePhotos.length > 0 ? (
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                     {job.intakePhotos.map((url, idx) => (
-                      <div key={idx} className="rounded-xl overflow-hidden border border-slate-700 aspect-video relative group">
+                      <div key={idx} className="rounded-lg overflow-hidden border border-[#262E38] aspect-video relative group bg-[#0A0D12]">
                         <img src={url} alt={`Intake ${idx}`} referrerPolicy="no-referrer" className="w-full h-full object-cover" />
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <div className="p-4 rounded-xl bg-slate-800/40 border border-slate-700/60 text-xs text-slate-400 text-center">
+                  <div className="p-4 rounded-lg bg-[#1A2029] border border-[#262E38] text-xs font-mono text-[#9BA7B4] text-center">
                     No intake photos attached to this repair order.
                   </div>
                 )}
@@ -683,7 +687,7 @@ export const JobDetailModal: React.FC = () => {
 
               {/* Technician Activity & Notes Log */}
               <div className="space-y-3">
-                <label className="text-xs font-bold text-slate-300 uppercase tracking-wider block">
+                <label className="text-xs font-mono font-bold text-[#9BA7B4] uppercase tracking-wider block">
                   Technician Activity Log & Floor Notes
                 </label>
 
@@ -692,18 +696,18 @@ export const JobDetailModal: React.FC = () => {
                     {job.notes.map((note) => (
                       <div
                         key={note.id}
-                        className="p-3.5 rounded-xl bg-slate-800/70 border border-slate-700/60 text-xs text-slate-300 space-y-1"
+                        className="p-3.5 rounded-lg bg-[#1A2029] border border-[#262E38] text-xs text-[#F3F5F7] space-y-1"
                       >
-                        <div className="flex items-center justify-between text-slate-400 text-[11px]">
-                          <span className="font-bold text-slate-200">{note.author}</span>
+                        <div className="flex items-center justify-between text-[#9BA7B4] font-mono text-[11px]">
+                          <span className="font-bold text-[#00E6C3]">{note.author}</span>
                           <span>{new Date(note.timestamp).toLocaleString()}</span>
                         </div>
-                        <p className="leading-relaxed text-slate-200">{note.text}</p>
+                        <p className="leading-relaxed text-[#F3F5F7] font-sans">{note.text}</p>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <div className="p-4 rounded-xl bg-slate-800/40 border border-slate-700/60 text-xs text-slate-400 text-center">
+                  <div className="p-4 rounded-lg bg-[#1A2029] border border-[#262E38] text-xs font-mono text-[#9BA7B4] text-center">
                     No workshop notes logged yet.
                   </div>
                 )}
@@ -715,7 +719,7 @@ export const JobDetailModal: React.FC = () => {
                     value={newNoteText}
                     onChange={(e) => setNewNoteText(e.target.value)}
                     placeholder="Log technical note, torque specs, parts delay updates..."
-                    className="flex-1 bg-slate-800 border border-slate-700 text-slate-200 text-xs rounded-xl p-2.5"
+                    className="flex-1 bg-[#1A2029] border border-[#262E38] text-[#F3F5F7] placeholder-[#5C6773] text-xs rounded-lg p-2.5 font-sans focus:outline-none focus:border-[#00E6C3]"
                     onKeyDown={(e) => {
                       if (e.key === 'Enter') handleAddNote();
                     }}
@@ -723,7 +727,7 @@ export const JobDetailModal: React.FC = () => {
                   <button
                     onClick={handleAddNote}
                     disabled={!newNoteText.trim()}
-                    className="px-4 py-2 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-500 disabled:opacity-40 text-white transition-all"
+                    className="px-4 py-2 rounded-lg text-xs font-display font-bold uppercase tracking-wider bg-[#00E6C3] hover:bg-[#00c9aa] disabled:opacity-40 text-black transition-all"
                   >
                     Post Note
                   </button>

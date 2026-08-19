@@ -13,19 +13,31 @@ import {
   Wrench,
   RotateCcw,
   Sparkles,
+  Sun,
+  Moon,
+  Globe,
+  Flame,
 } from 'lucide-react';
 
 interface SidebarProps {
-  isCollapsed: boolean;
-  setIsCollapsed: (collapsed: boolean) => void;
+  isCollapsed?: boolean;
+  setIsCollapsed?: (collapsed: boolean) => void;
 }
 
-export const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, setIsCollapsed }) => {
+export const Sidebar: React.FC<SidebarProps> = ({
+  isCollapsed = false,
+  setIsCollapsed,
+}) => {
   const {
     currentScreen,
     setCurrentScreen,
     repairOrders,
     inventory,
+    theme,
+    toggleTheme,
+    language,
+    toggleLanguage,
+    t,
     resetToDefaultData,
   } = useShop();
 
@@ -46,83 +58,85 @@ export const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, setIsCollapsed })
   }[] = [
     {
       id: 'dashboard',
-      label: 'Dashboard',
-      icon: <LayoutDashboard className="w-5 h-5" />,
+      label: t.navDashboard || 'Dashboard',
+      icon: <LayoutDashboard className="w-5 h-5 stroke-[1.8]" />,
     },
     {
       id: 'kanban',
-      label: 'Repair Orders',
-      icon: <KanbanSquare className="w-5 h-5" />,
+      label: t.navKanban || 'Repair Orders',
+      icon: <KanbanSquare className="w-5 h-5 stroke-[1.8]" />,
       badge: activeJobsCount,
-      badgeColor: 'bg-blue-500/20 text-blue-400 border border-blue-500/30',
+      badgeColor: 'bg-[#0C4A42] text-[#00E6C3] border border-[#00E6C3]/40',
     },
     {
       id: 'inventory',
-      label: 'Inventory & Parts',
-      icon: <Boxes className="w-5 h-5" />,
+      label: t.navInventory || 'Inventory & Parts',
+      icon: <Boxes className="w-5 h-5 stroke-[1.8]" />,
       badge: lowStockCount > 0 ? lowStockCount : undefined,
-      badgeColor: 'bg-amber-500/20 text-amber-400 border border-amber-500/30',
+      badgeColor: 'bg-[#7A2C10] text-[#FFC53D] border border-[#FFC53D]/40',
     },
     {
       id: 'customers',
-      label: 'Customers & Vehicles',
-      icon: <CarFront className="w-5 h-5" />,
+      label: t.navCustomers || 'Customers & Vehicles',
+      icon: <CarFront className="w-5 h-5 stroke-[1.8]" />,
     },
     {
       id: 'billing',
-      label: 'Quotations & Billing',
-      icon: <Receipt className="w-5 h-5" />,
+      label: t.navBilling || 'Quotations & Billing',
+      icon: <Receipt className="w-5 h-5 stroke-[1.8]" />,
     },
     {
       id: 'staff',
-      label: 'Technicians & Staff',
-      icon: <Users2 className="w-5 h-5" />,
+      label: t.navStaff || 'Technicians & Staff',
+      icon: <Users2 className="w-5 h-5 stroke-[1.8]" />,
     },
     {
       id: 'reports',
-      label: 'Reports & Analytics',
-      icon: <BarChart3 className="w-5 h-5" />,
+      label: t.navReports || 'Reports & Analytics',
+      icon: <BarChart3 className="w-5 h-5 stroke-[1.8]" />,
     },
   ];
 
   return (
     <aside
       id="main-sidebar"
-      className={`fixed top-0 left-0 bottom-0 z-30 flex flex-col bg-slate-900 border-r border-slate-800 transition-all duration-300 ${
-        isCollapsed ? 'w-20' : 'w-64'
+      className={`relative z-30 flex flex-col bg-[#12161D] border-r border-[#262E38] transition-all duration-300 shrink-0 h-full select-none ${
+        isCollapsed ? 'w-20' : 'w-60'
       }`}
     >
-      {/* Brand Header */}
-      <div className="h-16 flex items-center justify-between px-4 border-b border-slate-800 shrink-0">
+      {/* Brand Header: AutoFix Hub / AutomiX Pro */}
+      <div className="h-16 flex items-center justify-between px-4 border-b border-[#262E38] shrink-0">
         <div className="flex items-center gap-3 overflow-hidden">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center text-white shadow-md shadow-blue-500/20 shrink-0">
-            <Wrench className="w-5 h-5" />
+          <div className="w-10 h-10 rounded-lg bg-gradient-to-tr from-[#FF4E14] via-[#7A2C10] to-[#00E6C3] flex items-center justify-center text-white shadow-md shadow-[#FF4E14]/25 shrink-0 ring-1 ring-white/15">
+            <Flame className="w-5 h-5 stroke-[2] text-white" />
           </div>
           {!isCollapsed && (
             <div className="flex flex-col min-w-0">
-              <span className="font-bold text-slate-100 text-base tracking-tight truncate flex items-center gap-1.5">
-                AutoFix Hub
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+              <span className="font-bold text-[#F3F5F7] text-base tracking-wide truncate flex items-center gap-1.5 font-display uppercase">
+                AutoFix <span className="text-[#FF4E14] font-black">Hub</span>
+                <span className="w-2 h-2 rounded-full bg-[#00E6C3] animate-pulse" />
               </span>
-              <span className="text-[11px] text-slate-400 font-medium truncate">
-                Garage Ops OS v1.0
+              <span className="text-[10px] font-mono text-[#9BA7B4] tracking-wider uppercase truncate">
+                HEAT // COOLANT OS
               </span>
             </div>
           )}
         </div>
 
-        <button
-          id="collapse-sidebar-btn"
-          onClick={() => setIsCollapsed(!isCollapsed)}
-          className="p-1.5 text-slate-400 hover:text-slate-200 hover:bg-slate-800/80 rounded-lg transition-colors hidden md:flex items-center justify-center"
-          title={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-        >
-          {isCollapsed ? (
-            <ChevronRight className="w-4 h-4" />
-          ) : (
-            <ChevronLeft className="w-4 h-4" />
-          )}
-        </button>
+        {setIsCollapsed && (
+          <button
+            id="collapse-sidebar-btn"
+            onClick={() => setIsCollapsed(!isCollapsed)}
+            className="p-1.5 text-[#9BA7B4] hover:text-[#F3F5F7] hover:bg-[#1A2029] rounded-lg border border-transparent hover:border-[#262E38] transition-colors hidden md:flex items-center justify-center"
+            title={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          >
+            {isCollapsed ? (
+              <ChevronRight className="w-4 h-4" />
+            ) : (
+              <ChevronLeft className="w-4 h-4" />
+            )}
+          </button>
+        )}
       </div>
 
       {/* Nav list */}
@@ -134,25 +148,25 @@ export const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, setIsCollapsed })
               key={item.id}
               id={`nav-item-${item.id}`}
               onClick={() => setCurrentScreen(item.id)}
-              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-all relative group ${
+              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-semibold transition-all relative group ${
                 isActive
-                  ? 'bg-blue-600 text-white shadow-md shadow-blue-600/25'
-                  : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/60'
+                  ? 'bg-[#FF4E14] text-white shadow-lg shadow-[#FF4E14]/30 font-bold'
+                  : 'text-[#9BA7B4] hover:text-[#F3F5F7] hover:bg-[#1A2029] hover:border-[#262E38] border border-transparent'
               }`}
               title={isCollapsed ? item.label : undefined}
             >
-              <div className={`shrink-0 ${isActive ? 'text-white' : 'text-slate-400 group-hover:text-slate-200'}`}>
+              <div className={`shrink-0 ${isActive ? 'text-white' : 'text-[#9BA7B4] group-hover:text-[#00E6C3]'}`}>
                 {item.icon}
               </div>
 
               {!isCollapsed && (
-                <span className="truncate flex-1 text-left">{item.label}</span>
+                <span className="truncate flex-1 text-left tracking-wide">{item.label}</span>
               )}
 
               {!isCollapsed && item.badge !== undefined && (
                 <span
-                  className={`text-xs px-2 py-0.5 rounded-full font-semibold ${
-                    isActive ? 'bg-white/20 text-white' : item.badgeColor
+                  className={`text-[10px] font-mono px-2 py-0.5 rounded-md font-bold ${
+                    isActive ? 'bg-black/30 text-white' : item.badgeColor
                   }`}
                 >
                   {item.badge}
@@ -161,7 +175,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, setIsCollapsed })
 
               {/* Tooltip for collapsed state */}
               {isCollapsed && (
-                <div className="absolute left-full ml-2 px-2.5 py-1.5 bg-slate-800 border border-slate-700 text-slate-100 text-xs font-semibold rounded-lg shadow-xl whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-50">
+                <div className="absolute left-full ml-2 px-2.5 py-1.5 bg-[#1A2029] border border-[#262E38] text-[#F3F5F7] text-xs font-semibold rounded-md shadow-xl whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-50">
                   {item.label}
                   {item.badge !== undefined && ` (${item.badge})`}
                 </div>
@@ -172,29 +186,80 @@ export const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, setIsCollapsed })
       </nav>
 
       {/* Shop Status Footer */}
-      <div className="p-3 border-t border-slate-800 shrink-0 space-y-2">
+      <div className="p-3 border-t border-[#262E38] shrink-0 space-y-2">
         {!isCollapsed && (
-          <div className="p-2.5 rounded-xl bg-slate-800/60 border border-slate-700/60 flex items-center justify-between">
+          <div className="p-2.5 rounded-lg bg-[#1A2029] border border-[#262E38] flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-blue-400 shrink-0" />
+              <div className="w-2 h-2 rounded-full bg-[#00E6C3] shadow-[0_0_8px_#00E6C3]" />
               <div className="text-xs">
-                <p className="font-medium text-slate-200">Shop Bays: 4/4 Active</p>
-                <p className="text-[11px] text-slate-400">All systems optimal</p>
+                <p className="font-semibold text-[#F3F5F7] font-mono text-[11px]">BAYS: 4/4 ACTIVE</p>
+                <p className="text-[10px] text-[#00E6C3] font-mono">COOLANT FLOW: 100%</p>
               </div>
             </div>
           </div>
         )}
 
+        {/* Language Switch Button */}
+        <button
+          id="sidebar-language-toggle-btn"
+          onClick={toggleLanguage}
+          className={`w-full flex items-center justify-between p-2 rounded-lg text-xs font-medium border border-[#262E38] bg-[#1A2029]/70 text-[#9BA7B4] hover:text-[#F3F5F7] hover:bg-[#20272F] hover:border-[#3A4552] transition-all ${
+            isCollapsed ? 'justify-center px-0' : 'px-3'
+          }`}
+          title={`Switch Language (Current: ${language === 'th' ? 'ไทย' : 'English'})`}
+        >
+          <div className="flex items-center gap-2">
+            <Globe className="w-3.5 h-3.5 text-[#00E6C3] shrink-0" />
+            {!isCollapsed && <span>{t.language || 'Language'}</span>}
+          </div>
+          {!isCollapsed ? (
+            <span className="text-[10px] font-mono px-2 py-0.5 rounded font-bold bg-[#0C4A42] text-[#00E6C3] border border-[#00E6C3]/30">
+              {language === 'th' ? 'TH 🇹🇭' : 'EN 🇺🇸'}
+            </span>
+          ) : (
+            <span className="text-[9px] font-mono font-bold text-[#00E6C3]">
+              {language.toUpperCase()}
+            </span>
+          )}
+        </button>
+
+        {/* Theme Toggle Button */}
+        <button
+          id="sidebar-theme-toggle-btn"
+          onClick={toggleTheme}
+          className={`w-full flex items-center justify-between p-2 rounded-lg text-xs font-medium border border-[#262E38] bg-[#1A2029]/70 text-[#9BA7B4] hover:text-[#F3F5F7] hover:bg-[#20272F] hover:border-[#3A4552] transition-all ${
+            isCollapsed ? 'justify-center px-0' : 'px-3'
+          }`}
+          title={`Switch Theme (Current: ${theme})`}
+        >
+          <div className="flex items-center gap-2">
+            {theme === 'light' ? (
+              <Sun className="w-3.5 h-3.5 text-[#FFC53D] shrink-0" />
+            ) : theme === 'midnight' ? (
+              <Sparkles className="w-3.5 h-3.5 text-[#00E6C3] shrink-0" />
+            ) : (
+              <Moon className="w-3.5 h-3.5 text-[#FF4E14] shrink-0" />
+            )}
+            {!isCollapsed && <span>{t.theme || 'Theme'}</span>}
+          </div>
+          {!isCollapsed && (
+            <span className="capitalize text-[10px] font-mono text-[#9BA7B4]">
+              {theme}
+            </span>
+          )}
+        </button>
+
+        {/* Reset Demo Data Button */}
         <button
           id="reset-demo-data-btn"
           onClick={resetToDefaultData}
-          className={`w-full flex items-center justify-center gap-2 p-2 rounded-xl text-xs font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800/80 transition-colors ${
+          className={`w-full flex items-center justify-center gap-2 p-2 rounded-lg text-xs font-medium text-[#5C6773] hover:text-[#9BA7B4] hover:bg-[#1A2029] transition-colors ${
             isCollapsed ? 'px-0' : 'px-3'
           }`}
-          title="Reset database to initial demo state"
+          title={t.resetDemoData || 'Reset Demo Data'}
         >
           <RotateCcw className="w-3.5 h-3.5" />
-          {!isCollapsed && <span>Reset Demo Data</span>}
+          {!isCollapsed && <span className="text-[11px] font-mono">{t.resetDemoData || 'Reset Mock Data'}</span>}
         </button>
       </div>
     </aside>
